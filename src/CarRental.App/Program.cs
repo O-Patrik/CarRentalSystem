@@ -1,0 +1,78 @@
+﻿using CarRental.App.Controllers;
+using CarRental.App.Models;
+using CarRental.App.Views;
+using CarRental.Shared.Configuration;
+
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+using RentalFramework.Core.Abstractions;
+using RentalFramework.Core.Wrappers;
+using RentalFramework.Core.MVC;
+
+var builder = Host.CreateApplicationBuilder(
+    new HostApplicationBuilderSettings
+    {
+        Args = args,
+        ContentRootPath = AppContext.BaseDirectory
+    });
+
+// Configuration
+
+var storageOptions = builder.Configuration
+    .GetRequiredSection("Storage")
+    .Get<StorageOptions>()
+    ?? throw new InvalidOperationException(
+        "Storage configuration is missing.");
+
+var rentalRules = builder.Configuration
+    .GetRequiredSection("RentalRules")
+    .Get<RentalRulesOptions>()
+    ?? throw new InvalidOperationException(
+        "Rental rules configuration is missing.");
+
+// Dependency Injection
+
+builder.Services.AddSingleton(storageOptions);
+
+builder.Services.AddSingleton(rentalRules);
+
+builder.Services.AddSingleton<IConsoleService, ConsoleWrapper>();
+
+builder.Services.AddSingleton<IFileStorage, FileWrapper>();
+
+// MVC
+
+builder.Services.AddTransient<IView<StartupModel>, StartupView>();
+
+builder.Services.AddTransient<StartupController>();
+
+// Application lifecycle
+
+using var host = builder.Build();
+
+var logger = host.Services
+    .GetRequiredService<ILoggerFactory>()
+    .CreateLogger("CarRental.App");
+
+try
+{
+    await host.StartAsync();
+
+    var controller = host.Services
+        .GetRequiredService<StartupController>();
+
+    controller.Run();
+}
+catch (Exception exception)
+{
+    logger.LogError(exception, "Application execution failed.");
+
+    Environment.ExitCode = 1;
+}
+finally
+{
+    await host.StopAsync();
+}
