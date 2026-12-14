@@ -1,4 +1,5 @@
-﻿using CarRental.Fleet.Services;
+﻿using CarRental.Fleet;
+using CarRental.Fleet.Services;
 using CarRental.Users;
 using CarRental.App.Controllers;
 using CarRental.App.Models;
@@ -65,6 +66,8 @@ var pricingOptions = builder.Configuration
 builder.Services.AddSingleton(pricingOptions);
 builder.Services.AddSingleton(new CategoryCatalog(pricingOptions));
 
+builder.Services.AddFleetPersistence();
+
 using var host = builder.Build();
 
 var logger = host.Services
@@ -74,6 +77,7 @@ var logger = host.Services
 try
 {
     await host.StartAsync();
+    host.Services.GetRequiredService<CarRental.Fleet.Interfaces.ICarRepository>();
 
     if (args.Contains("--setup-admin", StringComparer.Ordinal))
     {
@@ -99,6 +103,7 @@ finally
 {
     await host.StopAsync();
 }
+
 
 
 
