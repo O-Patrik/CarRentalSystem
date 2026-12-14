@@ -176,3 +176,44 @@ To initialize a temporary administrator:
 User accounts are currently stored in memory.
 JSON persistence and role-specific dashboards are planned
 for the next user management development stage.
+
+## Development Progress - Stage 3
+
+**Date: December 14, 2026**
+
+Stages 2 and 3 were completed on the same calendar day.
+Stage numbers represent development milestones rather
+than separate calendar days.
+
+### Patrik - Fleet Management
+
+- Abstract vehicle categories and polymorphic pricing.
+- Economic, SUV and Premium pricing strategies.
+- Configuration-based tariffs using appsettings.json.
+- Immutable LicensePlate, Mileage and RentalPeriod value objects.
+- Encapsulated Car entity and vehicle state transitions.
+- Generic repository reuse and fleet CRUD operations.
+- Administrator authorization at service level.
+- JSON persistence with safe writes and corruption protection.
+- Interval-based availability and booking overlap detection.
+- LINQ filtering, sorting and price calculation.
+- MVC controllers, views and console navigation.
+- Integration with the existing authentication system.
+- Automated business, persistence and MVC tests.
+
+### Current Limitations
+
+- User accounts are currently stored in memory.
+- Booking schedules are not yet persistent.
+- Complete rental lifecycle and SQLite support are planned
+  for subsequent development stages.
+
+### Next Stage - Vlad
+
+- JSON persistence for user accounts.
+- Role-specific dashboards.
+- User profile management.
+- Session management improvements.
+- Integration of existing fleet and search controllers.
+- Additional automated tests.
+
