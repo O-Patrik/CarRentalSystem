@@ -1,4 +1,5 @@
-﻿using CarRental.Fleet.Interfaces;
+﻿using CarRental.Fleet.Services;
+using CarRental.Fleet.Interfaces;
 using CarRental.Fleet.Repositories;
 using CarRental.Shared.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,11 @@ public static class FleetModule
 
         services.AddSingleton<JsonCarRepository>();
 
+        services.AddTransient<IFleetService, FleetService>();
+
+        services.AddTransient<ICarSearchService, CarSearchService>();
+
         return services;
     }
 }
+

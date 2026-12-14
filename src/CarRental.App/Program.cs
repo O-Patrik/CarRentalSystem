@@ -1,4 +1,5 @@
-﻿using CarRental.Fleet;
+﻿using CarRental.Bookings;
+using CarRental.Fleet;
 using CarRental.Fleet.Services;
 using CarRental.Users;
 using CarRental.App.Controllers;
@@ -68,6 +69,8 @@ builder.Services.AddSingleton(new CategoryCatalog(pricingOptions));
 
 builder.Services.AddFleetPersistence();
 
+builder.Services.AddBookingsModule();
+
 using var host = builder.Build();
 
 var logger = host.Services
@@ -103,6 +106,7 @@ finally
 {
     await host.StopAsync();
 }
+
 
 
 
