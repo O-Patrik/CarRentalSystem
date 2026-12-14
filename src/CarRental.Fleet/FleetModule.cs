@@ -1,4 +1,6 @@
-﻿using CarRental.Fleet.Services;
+﻿using CarRental.Fleet.Views;
+using CarRental.Fleet.Controllers;
+using CarRental.Fleet.Services;
 using CarRental.Fleet.Interfaces;
 using CarRental.Fleet.Repositories;
 using CarRental.Shared.Configuration;
@@ -32,7 +34,14 @@ public static class FleetModule
 
         services.AddTransient<ICarSearchService, CarSearchService>();
 
+        services.AddTransient<FleetView>();
+        services.AddTransient<CarSearchView>();
+
+        services.AddTransient<FleetController>();
+        services.AddTransient<CarSearchController>();
+
         return services;
     }
 }
+
 

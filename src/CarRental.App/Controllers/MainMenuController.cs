@@ -1,5 +1,7 @@
 ﻿using CarRental.Shared.Contracts;
+using CarRental.Shared.Enums;
 using CarRental.Users.Controllers;
+using CarRental.Fleet.Controllers;
 using RentalFramework.Core.Abstractions;
 using RentalFramework.Core.MVC;
 
@@ -15,6 +17,9 @@ public sealed class MainMenuController : IController
     private readonly IAuthenticationService _authentication;
     private readonly ICurrentUser _currentUser;
 
+    private readonly FleetController _fleet;
+    private readonly CarSearchController _search;
+
     public MainMenuController(
         ConsoleMenu menu,
         IConsoleService console,
@@ -22,7 +27,9 @@ public sealed class MainMenuController : IController
         LoginController login,
         RegisterController register,
         IAuthenticationService authentication,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser,
+        FleetController fleet,
+        CarSearchController search)
     {
         _menu = menu;
         _console = console;
@@ -31,6 +38,8 @@ public sealed class MainMenuController : IController
         _register = register;
         _authentication = authentication;
         _currentUser = currentUser;
+        _fleet = fleet;
+        _search = search;
     }
 
     public void Run()
@@ -39,14 +48,55 @@ public sealed class MainMenuController : IController
 
         var items = new MenuItem[]
         {
-            new("1", "Login", _login.Run),
+            new("1", "Login", Login),
             new("2", "Register", _register.Run),
             new("3", "System information", _startup.Run),
             new("4", "Current session", ShowSession),
-            new("5", "Logout", Logout)
+            new("5", "Logout", Logout),
+            new("6", "Vehicle features", OpenVehicleFeatures)
         };
 
         _menu.Run("CAR RENTAL - MAIN MENU", items);
+    }
+
+    private void Login()
+    {
+        if (_currentUser.IsAuthenticated)
+        {
+            _console.WriteLine(
+                "You are already authenticated.");
+
+            return;
+        }
+
+        _login.Run();
+
+        if (_currentUser.IsAuthenticated)
+            OpenVehicleFeatures();
+    }
+
+    private void OpenVehicleFeatures()
+    {
+        if (!_currentUser.IsAuthenticated)
+        {
+            _console.WriteLine("Login required.");
+            return;
+        }
+
+        switch (_currentUser.Role)
+        {
+            case UserRole.Administrator:
+                _fleet.Run();
+                break;
+
+            case UserRole.Client:
+                _search.Run();
+                break;
+
+            default:
+                _console.WriteLine("Unknown user role.");
+                break;
+        }
     }
 
     private void ShowSession()
