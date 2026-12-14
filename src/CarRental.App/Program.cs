@@ -1,4 +1,5 @@
-﻿using CarRental.Users;
+﻿using CarRental.Fleet.Services;
+using CarRental.Users;
 using CarRental.App.Controllers;
 using CarRental.App.Models;
 using CarRental.App.Views;
@@ -56,6 +57,14 @@ builder.Services.AddUsersModule();
 
 builder.Services.AddTransient<ConsoleMenu>();
 builder.Services.AddTransient<MainMenuController>();
+var pricingOptions = builder.Configuration
+    .GetRequiredSection("Pricing")
+    .Get<PricingOptions>()
+    ?? throw new InvalidOperationException("Pricing configuration is missing.");
+
+builder.Services.AddSingleton(pricingOptions);
+builder.Services.AddSingleton(new CategoryCatalog(pricingOptions));
+
 using var host = builder.Build();
 
 var logger = host.Services
@@ -90,6 +99,7 @@ finally
 {
     await host.StopAsync();
 }
+
 
 
 
