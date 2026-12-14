@@ -1,4 +1,5 @@
-﻿using CarRental.App.Controllers;
+﻿using CarRental.Users;
+using CarRental.App.Controllers;
 using CarRental.App.Models;
 using CarRental.App.Views;
 using CarRental.Shared.Configuration;
@@ -51,6 +52,10 @@ builder.Services.AddTransient<StartupController>();
 
 // Application lifecycle
 
+builder.Services.AddUsersModule();
+
+builder.Services.AddTransient<ConsoleMenu>();
+builder.Services.AddTransient<MainMenuController>();
 using var host = builder.Build();
 
 var logger = host.Services
@@ -62,7 +67,7 @@ try
     await host.StartAsync();
 
     var controller = host.Services
-        .GetRequiredService<StartupController>();
+        .GetRequiredService<MainMenuController>();
 
     controller.Run();
 }
@@ -76,3 +81,5 @@ finally
 {
     await host.StopAsync();
 }
+
+
