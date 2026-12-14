@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\src\CarRental.Rentals\CarRental.Rentals.csproj" />
     <ProjectReference Include="..\..\src\CarRental.Reports\CarRental.Reports.csproj" />
     <ProjectReference Include="..\..\src\CarRental.Persistence\CarRental.Persistence.csproj" />
+    <ProjectReference Include="..\CarRental.TestSupport\CarRental.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

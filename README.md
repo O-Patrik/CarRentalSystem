@@ -1,0 +1,154 @@
+﻿# Car Rental System
+
+A modular console-based car rental management application
+developed in C# using .NET 10.
+
+## Project Overview
+
+University project focused on Object-Oriented Programming,
+software architecture, design patterns and automated testing.
+
+## Planned Features
+
+- User authentication and registration
+- Role-based access control
+- Vehicle fleet management
+- Vehicle availability search
+- Reservations and cancellations
+- Vehicle pickup and return
+- Rental cost and penalty calculation
+- Vehicle maintenance management
+- Customer rental history
+- Administrative reports
+- JSON and SQLite persistence
+
+## Architecture
+
+The application follows a Modular Monolith architecture
+with feature-oriented MVC modules.
+
+Architectural principles:
+
+- Object-Oriented Programming
+- SOLID principles
+- Dependency Injection
+- Repository Pattern
+- Domain-Driven Design
+- Model-View-Controller
+- Generic Host
+- Structured logging
+- Configuration-driven business rules
+
+## Solution Structure
+
+| Project | Responsibility |
+| --- | --- |
+| CarRental.App | Application entry point and navigation |
+| CarRental.Shared | Common contracts and configuration |
+| CarRental.Fleet | Vehicle management |
+| CarRental.Bookings | Reservations and availability |
+| CarRental.Rentals | Rental lifecycle and costs |
+| CarRental.Reports | Administrative reports |
+| CarRental.Persistence | Persistence infrastructure |
+| CarRental.Users | Authentication and user management |
+| RentalFramework.Core | Reusable application components |
+| CarRental.Core.Tests | Core business tests |
+| CarRental.Users.Tests | User management tests |
+| RentalFramework.Tests | Framework tests |
+| CarRental.TestSupport | Shared test doubles |
+| EquipmentRental.Demo | Framework reuse demonstration |
+
+## Team Responsibilities
+
+### Patrik
+
+- Application architecture and infrastructure
+- Reusable framework
+- Fleet management
+- Reservations and cancellation
+- Rental lifecycle and pricing
+- Maintenance management
+- Administrative reports
+- Core persistence infrastructure
+- Core and framework tests
+
+### Vlad
+
+- User accounts and registration
+- Authentication and password security
+- User sessions and authorization
+- Role-specific dashboards
+- User profiles
+- Customer rental history presentation
+- User persistence
+- User management tests
+
+## Business Rules
+
+- Rental duration: between 1 and 30 days.
+- Included mileage: 300 km per rental day.
+- Additional mileage: 0.50 RON per km.
+- Late return penalty: 1.5 times the daily rate
+  for each started late day.
+- Free cancellation at least 48 hours before pickup.
+- Late cancellation fee: one daily rental rate.
+- Damaged vehicles are placed into maintenance.
+
+Additional team rules:
+
+- Maximum two active rentals per customer.
+- Reservations cannot start in the past.
+
+## Getting Started
+
+Requirements:
+
+- .NET 10 SDK
+- Git
+- Visual Studio Code or Visual Studio
+
+Build:
+
+    dotnet build
+
+Run:
+
+    dotnet run --project src/CarRental.App
+
+Run automated tests:
+
+    dotnet test
+
+## Development Workflow
+
+Both contributors work on the main branch.
+
+- Pull the latest changes before starting work.
+- Implement features in small, logical increments.
+- Build and run tests before committing.
+- Use descriptive commit messages.
+- Push completed and verified changes.
+
+## Current Development Status
+
+Day 1 - Infrastructure initialization.
+
+Implemented:
+
+- Modular solution structure
+- Generic repository abstraction
+- In-memory repository
+- Console and file wrappers
+- Shared contracts
+- Generic Host
+- Dependency Injection
+- Logging and configuration
+- Reusable console navigation
+- Shared test infrastructure
+
+Business features and persistent storage implementations
+are under development.
+
+## Academic Context
+
+Object-Oriented Programming university project.

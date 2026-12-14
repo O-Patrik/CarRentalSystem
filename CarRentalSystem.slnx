@@ -15,6 +15,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CarRental.Core.Tests/CarRental.Core.Tests.csproj" />
+    <Project Path="tests/CarRental.TestSupport/CarRental.TestSupport.csproj" />
     <Project Path="tests/CarRental.Users.Tests/CarRental.Users.Tests.csproj" />
     <Project Path="tests/RentalFramework.Tests/RentalFramework.Tests.csproj" />
   </Folder>

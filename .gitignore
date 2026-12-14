@@ -480,3 +480,13 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Application runtime data
+data/
+logs/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.log
+.env
