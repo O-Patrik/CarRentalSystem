@@ -152,3 +152,27 @@ are under development.
 ## Academic Context
 
 Object-Oriented Programming university project.
+
+## Day 2 Progress
+
+Implemented user management features:
+
+- Encapsulated User entity
+- PBKDF2 password hashing with random salt
+- In-memory user repository
+- Unique case-insensitive usernames
+- User authentication and registration
+- Client and Administrator roles
+- Session management and logout
+- MVC login and registration interfaces
+- Initial administrator setup
+- Users module dependency injection
+- Automated user management tests
+
+To initialize a temporary administrator:
+
+    dotnet run --project src/CarRental.App -- --setup-admin
+
+User accounts are currently stored in memory.
+JSON persistence and role-specific dashboards are planned
+for the next user management development stage.

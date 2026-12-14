@@ -34,6 +34,13 @@ public static class UsersModule
         services.AddTransient<LoginController>();
         services.AddTransient<RegisterController>();
 
+        services.AddSingleton<AdministratorBootstrapService>();
+
+        services.AddTransient<AdministratorSetupView>();
+
+        services.AddTransient<AdministratorSetupController>();
+
         return services;
     }
 }
+

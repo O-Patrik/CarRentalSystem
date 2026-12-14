@@ -16,7 +16,7 @@ using RentalFramework.Core.MVC;
 var builder = Host.CreateApplicationBuilder(
     new HostApplicationBuilderSettings
     {
-        Args = args,
+        Args = args.Where(arg => arg != "--setup-admin").ToArray(),
         ContentRootPath = AppContext.BaseDirectory
     });
 
@@ -66,6 +66,15 @@ try
 {
     await host.StartAsync();
 
+    if (args.Contains("--setup-admin", StringComparer.Ordinal))
+    {
+        var administratorSetup = host.Services
+            .GetRequiredService<
+                CarRental.Users.Controllers.AdministratorSetupController>();
+
+        administratorSetup.Run();
+    }
+
     var controller = host.Services
         .GetRequiredService<MainMenuController>();
 
@@ -81,5 +90,6 @@ finally
 {
     await host.StopAsync();
 }
+
 
 
