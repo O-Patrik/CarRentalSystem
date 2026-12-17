@@ -217,3 +217,18 @@ than separate calendar days.
 - Integration of existing fleet and search controllers.
 - Additional automated tests.
 
+## Development Progress - Stage 4
+**Date: 2026-12-17**
+### Vlad - Account Persistence, Session and Profile
+- JSON user repository with wrapper-based safe writes.
+- Persistent client and administrator accounts and password hashes.
+- Missing/corrupt file handling and write protection.
+- Own profile access and password change with current-password validation.
+- Logout after password change; administrator and client dashboards.
+- Integration with existing fleet management and vehicle search.
+- Automated tests for persistence, profile and access control.
+### Remaining Work
+- Booking persistence and cancellation: stage 5.
+- Rental history: stage 6.
+- SQLite user persistence: stage 8.
+- Local JSON data and credentials are not committed.
