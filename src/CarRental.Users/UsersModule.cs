@@ -1,4 +1,5 @@
-﻿using CarRental.Shared.Contracts;
+﻿using CarRental.Shared.Configuration;
+using CarRental.Shared.Contracts;
 using CarRental.Users.Controllers;
 using CarRental.Users.Interfaces;
 using CarRental.Users.Repositories;
@@ -13,7 +14,17 @@ public static class UsersModule
     public static IServiceCollection AddUsersModule(
         this IServiceCollection services)
     {
-        services.AddSingleton<IUserRepository, UserRepository>();
+        services.AddSingleton<JsonUserRepository>();
+services.AddSingleton<IUserRepository>(provider =>
+{
+var options = provider.GetRequiredService<StorageOptions>();
+return options.Provider.Trim().ToUpperInvariant() switch
+{
+"JSON" => provider.GetRequiredService<JsonUserRepository>(),
+_ => throw new InvalidOperationException(
+$"Unsupported user storage: {options.Provider}")
+};
+});
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
@@ -43,4 +54,5 @@ public static class UsersModule
         return services;
     }
 }
+
 

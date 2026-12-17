@@ -80,9 +80,18 @@ var logger = host.Services
 try
 {
     await host.StartAsync();
+var userStorage = host.Services.GetRequiredService<
+CarRental.Users.Interfaces.IUserRepository>();
+bool userStorageUnavailable = userStorage is
+CarRental.Users.Repositories.JsonUserRepository { IsReadOnly: true };
+if (userStorageUnavailable)
+{
+logger.LogWarning("User storage unavailable. Account writes disabled.");
+}
     host.Services.GetRequiredService<CarRental.Fleet.Interfaces.ICarRepository>();
 
-    if (args.Contains("--setup-admin", StringComparer.Ordinal))
+    if (args.Contains("--setup-admin", StringComparer.Ordinal)
+&& !userStorageUnavailable)
     {
         var administratorSetup = host.Services
             .GetRequiredService<
@@ -106,6 +115,7 @@ finally
 {
     await host.StopAsync();
 }
+
 
 
 
