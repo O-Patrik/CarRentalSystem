@@ -51,8 +51,12 @@ $"Unsupported user storage: {options.Provider}")
 
         services.AddTransient<AdministratorSetupController>();
 
-        return services;
+        services.AddTransient<IProfileService, ProfileService>();
+services.AddTransient<ProfileView>();
+services.AddTransient<ProfileController>();
+return services;
     }
 }
+
 
 
