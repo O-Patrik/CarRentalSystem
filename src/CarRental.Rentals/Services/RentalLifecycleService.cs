@@ -224,4 +224,92 @@ public sealed class RentalLifecycleService
             throw new UnauthorizedAccessException(
                 "Administrator login required.");
     }
+
+    public RentalPaymentResult Close(
+        Guid rentalId,
+        decimal paidAmount)
+    {
+        RequireAdministrator();
+
+        var originalRental = FindRental(rentalId);
+
+        if (originalRental.Status != RentalStatus.Returned)
+            throw new InvalidOperationException(
+                "Only returned rentals can be closed.");
+
+        if (!originalRental.FinalCost.HasValue)
+            throw new InvalidOperationException(
+                "Final cost is missing.");
+
+        if (paidAmount != originalRental.FinalCost.Value)
+            throw new ArgumentException(
+                "Payment must match the final rental cost.");
+
+        var rental = CopyRental(originalRental);
+
+        var paidAt = _clock.GetUtcNow();
+
+        rental.Close(paidAt);
+
+        _rentals.Update(rental);
+
+        _logger.LogInformation(
+            "Rental {RentalId} closed. Payment: {Amount}.",
+            rentalId,
+            paidAmount);
+
+        return new RentalPaymentResult(
+            rentalId,
+            paidAmount,
+            paidAt);
+    }
+
+    public IReadOnlyList<RentalManagementSummary> GetRentals(
+        RentalStatus? status = null)
+    {
+        RequireAdministrator();
+
+        if (status.HasValue &&
+            !Enum.IsDefined(status.Value))
+            throw new ArgumentException(
+                "Invalid rental status.");
+
+        return _rentals.GetAll()
+            .Where(r => !status.HasValue ||
+                        r.Status == status.Value)
+            .OrderByDescending(r => r.Period.StartDate)
+            .ThenBy(r => r.Id)
+            .Select(ToManagementSummary)
+            .ToList()
+            .AsReadOnly();
+    }
+
+    private RentalManagementSummary ToManagementSummary(
+        Rental rental)
+    {
+        var car = _cars.FindById(rental.CarId);
+
+        return new RentalManagementSummary(
+            rental.Id,
+            rental.ClientId,
+            rental.CarId,
+            rental.PlateNumber,
+            rental.CategoryName,
+            rental.Period.StartDate,
+            rental.Period.EndDate,
+            rental.Status,
+            rental.ReservedPrice,
+            rental.FinalCost,
+            rental.PickedUpAt,
+            rental.ReturnedAt,
+            rental.ClosedAt,
+            rental.PickupMileage,
+            rental.ReturnMileage,
+            car?.Mileage.Kilometers,
+            rental.ExtraMileageCost,
+            rental.LateReturnCost,
+            rental.DamageCost,
+            rental.HasDamage);
+    }
+
 }

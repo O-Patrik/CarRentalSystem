@@ -1,4 +1,5 @@
 ﻿using CarRental.Rentals.Models;
+using CarRental.Shared.Enums;
 
 namespace CarRental.Rentals.Interfaces;
 
@@ -11,4 +12,11 @@ public interface IRentalLifecycleService
         int mileage,
         bool hasDamage,
         decimal damageCost);
+
+    RentalPaymentResult Close(
+        Guid rentalId,
+        decimal paidAmount);
+
+    IReadOnlyList<RentalManagementSummary> GetRentals(
+        RentalStatus? status = null);
 }

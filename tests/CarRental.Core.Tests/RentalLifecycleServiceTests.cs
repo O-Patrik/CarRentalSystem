@@ -297,4 +297,219 @@ public sealed class RentalLifecycleServiceTests
         public override DateTimeOffset GetUtcNow()
             => Now;
     }
+
+    private void ReturnNormally()
+    {
+        PrepareReturn();
+
+        _service.Return(
+            _rentalId, 10900, false, 0m);
+    }
+
+    [Fact]
+    public void Close_ExactPayment_ClosesRental()
+    {
+        ReturnNormally();
+
+        var result = _service.Close(
+            _rentalId, 1350m);
+
+        var rental = _rentals.FindById(_rentalId)!;
+
+        Assert.Equal(
+            RentalStatus.Closed,
+            rental.Status);
+
+        Assert.Equal(1350m, result.PaidAmount);
+        Assert.Equal(_rentalId, result.RentalId);
+        Assert.Equal(_clock.Now, result.PaidAt);
+        Assert.Equal(_clock.Now, rental.ClosedAt);
+    }
+
+    [Fact]
+    public void Close_InsufficientPayment_Throws()
+    {
+        ReturnNormally();
+
+        Assert.Throws<ArgumentException>(() =>
+            _service.Close(_rentalId, 1000m));
+
+        Assert.Equal(
+            RentalStatus.Returned,
+            _rentals.FindById(_rentalId)!.Status);
+    }
+
+    [Fact]
+    public void Close_ExcessivePayment_Throws()
+    {
+        ReturnNormally();
+
+        Assert.Throws<ArgumentException>(() =>
+            _service.Close(_rentalId, 1500m));
+    }
+
+    [Fact]
+    public void Close_NegativePayment_Throws()
+    {
+        ReturnNormally();
+
+        Assert.Throws<ArgumentException>(() =>
+            _service.Close(_rentalId, -1m));
+    }
+
+    [Fact]
+    public void Close_ReservedRental_Throws()
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            _service.Close(_rentalId, 1350m));
+    }
+
+    [Fact]
+    public void Close_ActiveRental_Throws()
+    {
+        PickUp();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            _service.Close(_rentalId, 1350m));
+    }
+
+    [Fact]
+    public void Close_CancelledRental_Throws()
+    {
+        var rental = _rentals.FindById(_rentalId)!;
+
+        rental.Cancel(Start.AddDays(-3), 48);
+        _rentals.Update(rental);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            _service.Close(_rentalId, 0m));
+    }
+
+    [Fact]
+    public void Close_Twice_Throws()
+    {
+        ReturnNormally();
+
+        _service.Close(_rentalId, 1350m);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            _service.Close(_rentalId, 1350m));
+    }
+
+    [Fact]
+    public void Close_ClientCannotConfirmPayment()
+    {
+        ReturnNormally();
+
+        _session.Role = UserRole.Client;
+
+        Assert.Throws<UnauthorizedAccessException>(() =>
+            _service.Close(_rentalId, 1350m));
+    }
+
+    [Fact]
+    public void Close_AnonymousUser_Throws()
+    {
+        ReturnNormally();
+
+        _session.UserId = null;
+
+        Assert.Throws<UnauthorizedAccessException>(() =>
+            _service.Close(_rentalId, 1350m));
+    }
+
+    [Fact]
+    public void Close_DamagedVehicle_RemainsInService()
+    {
+        PrepareReturn();
+
+        _service.Return(
+            _rentalId, 10900, true, 500m);
+
+        _service.Close(_rentalId, 1850m);
+
+        Assert.Equal(
+            CarStatus.InService,
+            _cars.FindById(_carId)!.Status);
+    }
+
+    [Fact]
+    public void GetRentals_AdministratorCanListRentals()
+    {
+        var result = _service.GetRentals();
+
+        var entry = Assert.Single(result);
+
+        Assert.Equal(_rentalId, entry.Id);
+        Assert.Equal("TM88BMW", entry.PlateNumber);
+        Assert.Equal(1350m, entry.ReservedPrice);
+        Assert.Equal(10000, entry.CurrentVehicleMileage);
+    }
+
+    [Fact]
+    public void GetRentals_FiltersByStatus()
+    {
+        Assert.Single(
+            _service.GetRentals(RentalStatus.Reserved));
+
+        Assert.Empty(
+            _service.GetRentals(RentalStatus.Closed));
+
+        ReturnNormally();
+
+        Assert.Empty(
+            _service.GetRentals(RentalStatus.Reserved));
+
+        Assert.Single(
+            _service.GetRentals(RentalStatus.Returned));
+    }
+
+    [Fact]
+    public void GetRentals_ClientCannotAccessAdminList()
+    {
+        _session.Role = UserRole.Client;
+
+        Assert.Throws<UnauthorizedAccessException>(() =>
+            _service.GetRentals());
+    }
+
+    [Fact]
+    public void GetRentals_AnonymousUserCannotAccessList()
+    {
+        _session.UserId = null;
+
+        Assert.Throws<UnauthorizedAccessException>(() =>
+            _service.GetRentals());
+    }
+
+    [Fact]
+    public void GetRentals_ClosedRentalShowsFinalCost()
+    {
+        ReturnNormally();
+
+        _service.Close(_rentalId, 1350m);
+
+        var entry = Assert.Single(
+            _service.GetRentals(RentalStatus.Closed));
+
+        Assert.Equal(1350m, entry.FinalCost);
+        Assert.NotNull(entry.ClosedAt);
+    }
+
+    [Fact]
+    public void GetRentals_DeletedVehicleKeepsHistory()
+    {
+        ReturnNormally();
+
+        _service.Close(_rentalId, 1350m);
+
+        _cars.Remove(_carId);
+
+        var entry = Assert.Single(
+            _service.GetRentals(RentalStatus.Closed));
+
+        Assert.Equal("TM88BMW", entry.PlateNumber);
+        Assert.Null(entry.CurrentVehicleMileage);
+    }
+
 }
