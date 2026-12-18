@@ -115,4 +115,26 @@ public sealed class Rental
 
         return fee;
     }
+
+    internal void RestoreCancellation(
+        DateTimeOffset cancelledAt,
+        decimal finalCost)
+    {
+        if (Status != RentalStatus.Reserved)
+            throw new InvalidOperationException(
+                "Invalid rental state.");
+
+        if (cancelledAt < CreatedAt)
+            throw new ArgumentException(
+                "Invalid cancellation date.");
+
+        if (finalCost != 0m && finalCost != DailyRate)
+            throw new ArgumentException(
+                "Invalid cancellation fee.");
+
+        CancelledAt = cancelledAt;
+        FinalCost = finalCost;
+        Status = RentalStatus.Cancelled;
+    }
+
 }

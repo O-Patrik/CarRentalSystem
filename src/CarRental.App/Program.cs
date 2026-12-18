@@ -1,4 +1,5 @@
-﻿using CarRental.Bookings;
+﻿using CarRental.Rentals;
+using CarRental.Bookings;
 using CarRental.Fleet;
 using CarRental.Fleet.Services;
 using CarRental.Users;
@@ -69,6 +70,8 @@ builder.Services.AddSingleton(new CategoryCatalog(pricingOptions));
 
 builder.Services.AddFleetPersistence();
 
+builder.Services.AddRentalsModule();
+
 builder.Services.AddBookingsModule();
 
 using var host = builder.Build();
@@ -80,6 +83,7 @@ var logger = host.Services
 try
 {
     await host.StartAsync();
+    host.Services.GetRequiredService<CarRental.Rentals.Interfaces.IRentalRepository>();
 var userStorage = host.Services.GetRequiredService<
 CarRental.Users.Interfaces.IUserRepository>();
 bool userStorageUnavailable = userStorage is
@@ -115,6 +119,7 @@ finally
 {
     await host.StopAsync();
 }
+
 
 
 
