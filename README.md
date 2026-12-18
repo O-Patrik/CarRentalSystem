@@ -321,4 +321,3 @@ The application is designed for single-process execution.
 Complete rental history will be implemented in Stage 6.
 Vehicle pickup, return, penalties and payment completion
 will be implemented in Stage 7.
-
