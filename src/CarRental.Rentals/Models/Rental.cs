@@ -137,4 +137,167 @@ public sealed class Rental
         Status = RentalStatus.Cancelled;
     }
 
+
+    public DateTimeOffset? PickedUpAt { get; private set; }
+
+    public DateTimeOffset? ReturnedAt { get; private set; }
+
+    public DateTimeOffset? ClosedAt { get; private set; }
+
+    public int? PickupMileage { get; private set; }
+
+    public int? ReturnMileage { get; private set; }
+
+    public decimal ExtraMileageCost { get; private set; }
+
+    public decimal LateReturnCost { get; private set; }
+
+    public decimal DamageCost { get; private set; }
+
+    public bool HasDamage { get; private set; }
+
+    public void PickUp(
+        DateTimeOffset pickedUpAt,
+        int mileage)
+    {
+        if (Status != RentalStatus.Reserved)
+            throw new InvalidOperationException(
+                "Only reserved rentals can be picked up.");
+
+        if (pickedUpAt.ToOffset(
+                Period.StartDate.Offset).Date
+            != Period.StartDate.Date)
+            throw new InvalidOperationException(
+                "Pickup must occur on the reservation start date.");
+
+        if (pickedUpAt < CreatedAt)
+            throw new ArgumentException(
+                "Pickup cannot precede reservation creation.");
+
+        if (pickedUpAt >= Period.EndDate)
+            throw new InvalidOperationException(
+                "The reservation period has expired.");
+
+        if (mileage < 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(mileage));
+
+        PickedUpAt = pickedUpAt;
+        PickupMileage = mileage;
+        Status = RentalStatus.InProgress;
+    }
+
+    public decimal Return(
+        DateTimeOffset returnedAt,
+        int mileage,
+        bool hasDamage,
+        decimal damageCost,
+        int includedKmPerDay,
+        decimal extraKmPrice,
+        decimal latePenaltyMultiplier)
+    {
+        if (Status != RentalStatus.InProgress)
+            throw new InvalidOperationException(
+                "Only active rentals can be returned.");
+
+        if (!PickedUpAt.HasValue ||
+            !PickupMileage.HasValue)
+            throw new InvalidOperationException(
+                "Pickup information is missing.");
+
+        if (returnedAt < PickedUpAt.Value)
+            throw new ArgumentException(
+                "Return cannot precede pickup.");
+
+        if (mileage < PickupMileage.Value)
+            throw new ArgumentException(
+                "Return mileage cannot be lower than pickup mileage.");
+
+        if (damageCost < 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(damageCost));
+
+        if (!hasDamage && damageCost != 0)
+            throw new ArgumentException(
+                "Damage costs require reported damage.");
+
+        if (includedKmPerDay < 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(includedKmPerDay));
+
+        if (extraKmPrice < 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(extraKmPrice));
+
+        if (latePenaltyMultiplier < 1)
+            throw new ArgumentOutOfRangeException(
+                nameof(latePenaltyMultiplier));
+
+        long travelledKm =
+            (long)mileage - PickupMileage.Value;
+
+        long includedKm =
+            (long)Period.Days * includedKmPerDay;
+
+        long extraKm = Math.Max(
+            0L, travelledKm - includedKm);
+
+        int lateDays = returnedAt > Period.EndDate
+            ? (int)Math.Ceiling(
+                (decimal)(returnedAt - Period.EndDate).Ticks
+                / TimeSpan.TicksPerDay)
+            : 0;
+
+        decimal extraCost = decimal.Round(
+            extraKm * extraKmPrice,
+            2,
+            MidpointRounding.AwayFromZero);
+
+        decimal lateCost = decimal.Round(
+            lateDays * DailyRate * latePenaltyMultiplier,
+            2,
+            MidpointRounding.AwayFromZero);
+
+        decimal roundedDamage = decimal.Round(
+            damageCost,
+            2,
+            MidpointRounding.AwayFromZero);
+
+        decimal total = ReservedPrice
+            + extraCost
+            + lateCost
+            + roundedDamage;
+
+        ReturnedAt = returnedAt;
+        ReturnMileage = mileage;
+        HasDamage = hasDamage;
+        DamageCost = roundedDamage;
+        ExtraMileageCost = extraCost;
+        LateReturnCost = lateCost;
+        FinalCost = total;
+
+        Status = RentalStatus.Returned;
+
+        return total;
+    }
+
+    public void Close(DateTimeOffset closedAt)
+    {
+        if (Status != RentalStatus.Returned)
+            throw new InvalidOperationException(
+                "Only returned rentals can be closed.");
+
+        if (!ReturnedAt.HasValue ||
+            !FinalCost.HasValue)
+            throw new InvalidOperationException(
+                "Return information is missing.");
+
+        if (closedAt < ReturnedAt.Value)
+            throw new ArgumentException(
+                "Payment cannot precede return.");
+
+        ClosedAt = closedAt;
+        Status = RentalStatus.Closed;
+    }
+
 }
