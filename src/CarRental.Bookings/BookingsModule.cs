@@ -1,4 +1,5 @@
-﻿using CarRental.Bookings.Services;
+﻿using CarRental.Bookings.Interfaces;
+using CarRental.Bookings.Services;
 using CarRental.Shared.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,9 @@ public static class BookingsModule
         services.AddSingleton<ICarAvailabilityReader>(provider =>
             provider.GetRequiredService<BookingSchedule>());
 
+        services.AddTransient<IBookingService, BookingService>();
+
         return services;
     }
 }
+

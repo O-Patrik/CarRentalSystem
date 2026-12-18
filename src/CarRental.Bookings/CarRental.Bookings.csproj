@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CarRental.Shared\CarRental.Shared.csproj" />
+    <ProjectReference Include="..\CarRental.Fleet\CarRental.Fleet.csproj" />
+    <ProjectReference Include="..\CarRental.Rentals\CarRental.Rentals.csproj" />
   </ItemGroup>
 
   <ItemGroup>
