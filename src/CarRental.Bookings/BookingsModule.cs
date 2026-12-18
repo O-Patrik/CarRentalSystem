@@ -13,17 +13,19 @@ public static class BookingsModule
         services.AddSingleton<TimeProvider>(
             TimeProvider.System);
 
-        services.AddSingleton<BookingSchedule>();
+        services.AddSingleton<RentalAvailabilityService>();
 
         services.AddSingleton<ICarBookingGuard>(provider =>
-            provider.GetRequiredService<BookingSchedule>());
+            provider.GetRequiredService<
+                RentalAvailabilityService>());
 
         services.AddSingleton<ICarAvailabilityReader>(provider =>
-            provider.GetRequiredService<BookingSchedule>());
+            provider.GetRequiredService<
+                RentalAvailabilityService>());
 
-        services.AddTransient<IBookingService, BookingService>();
+        services.AddTransient<
+            IBookingService, BookingService>();
 
         return services;
     }
 }
-

@@ -1,4 +1,6 @@
 ﻿using CarRental.Bookings.Services;
+using CarRental.Rentals.Models;
+using CarRental.Rentals.Repositories;
 using CarRental.Fleet.Models;
 using CarRental.Fleet.Models.ValueObjects;
 using CarRental.Fleet.Repositories;
@@ -26,8 +28,7 @@ public class CarSearchServiceTests
 
     private readonly FakeCurrentUser _session = new();
 
-    private readonly BookingSchedule _schedule =
-        new(new FixedClock());
+    private readonly RentalRepository _rentals = new();
 
     private readonly CategoryCatalog _catalog = new(
         new PricingOptions
@@ -62,7 +63,7 @@ public class CarSearchServiceTests
 
         _service = new CarSearchService(
             _repository,
-            _schedule,
+            new RentalAvailabilityService(_rentals, new FixedClock()),
             _session,
             _catalog,
             new RentalRulesOptions(),
@@ -130,8 +131,16 @@ public class CarSearchServiceTests
     {
         var car = AddCar("TM01ABC");
 
-        _schedule.Register(
-            Guid.NewGuid(), car.Id, Period());
+        _rentals.Add(new Rental(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            car.Id,
+            car.PlateNumber.Value,
+            car.Category.Name,
+            Period(),
+            car.Category.DailyRate,
+            car.CalculatePrice(Period().Days),
+            Now));
 
         Assert.Empty(_service.Search(Period()));
     }
@@ -198,3 +207,4 @@ public class CarSearchServiceTests
             _service.Search(Period()));
     }
 }
+

@@ -15,6 +15,7 @@ namespace CarRental.Bookings.Services;
 public sealed class BookingService : IBookingService
 {
     private readonly ICarRepository _cars;
+    private readonly ICarAvailabilityReader _availability;
     private readonly IRentalRepository _rentals;
     private readonly ICurrentUser _currentUser;
     private readonly RentalRulesOptions _rules;
@@ -23,6 +24,7 @@ public sealed class BookingService : IBookingService
 
     public BookingService(
         ICarRepository cars,
+        ICarAvailabilityReader availability,
         IRentalRepository rentals,
         ICurrentUser currentUser,
         RentalRulesOptions rules,
@@ -30,6 +32,7 @@ public sealed class BookingService : IBookingService
         ILogger<BookingService> logger)
     {
         _cars = cars;
+        _availability = availability;
         _rentals = rentals;
         _currentUser = currentUser;
         _rules = rules;
@@ -96,11 +99,7 @@ public sealed class BookingService : IBookingService
                 "Maximum active rentals reached.");
         }
 
-        var hasOverlap = _rentals
-            .FindByCarId(carId)
-            .Any(rental =>
-                rental.IsActive &&
-                rental.Period.Overlaps(period));
+        var hasOverlap = _availability.HasOverlap(carId, period);
 
         if (hasOverlap)
         {
@@ -193,3 +192,4 @@ public sealed class BookingService : IBookingService
             rental.FinalCost);
     }
 }
+

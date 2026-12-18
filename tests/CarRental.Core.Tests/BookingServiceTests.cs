@@ -35,6 +35,7 @@ public sealed class BookingServiceTests
 
         _service = new BookingService(
             _cars,
+            new RentalAvailabilityService(_rentals, _clock),
             _rentals,
             _session,
             new RentalRulesOptions(),
@@ -368,3 +369,4 @@ public sealed class BookingServiceTests
             => Now;
     }
 }
+
