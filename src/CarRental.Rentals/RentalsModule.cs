@@ -31,6 +31,9 @@ public static class RentalsModule
         services.AddTransient<CarRental.Rentals.Views.RentalHistoryView>();
         services.AddTransient<CarRental.Rentals.Controllers.RentalHistoryController>();
         services.AddTransient<CarRental.Rentals.Interfaces.IRentalLifecycleService, CarRental.Rentals.Services.RentalLifecycleService>();
+        services.AddTransient<CarRental.Rentals.Views.RentalManagementView>();
+        services.AddTransient<CarRental.Rentals.Controllers.RentalManagementController>();
+
         return services;
     }
 }
