@@ -1,4 +1,5 @@
-﻿using CarRental.Bookings.Controllers;
+﻿using CarRental.Rentals.Controllers;
+using CarRental.Bookings.Controllers;
 using CarRental.Shared.Contracts;
 using CarRental.Shared.Enums;
 using CarRental.Users.Controllers;
@@ -19,13 +20,14 @@ private readonly ICurrentUser _session;
 private readonly FleetController _fleet;
 private readonly CarSearchController _search;
 private readonly ProfileController _profile;
+    private readonly RentalHistoryController _history;
     private readonly BookingController _booking;
 private readonly ILogger<MainMenuController> _logger;
 public MainMenuController(ConsoleMenu menu, IConsoleService console,
 StartupController startup, LoginController login,
 RegisterController register, IAuthenticationService authentication,
 ICurrentUser currentUser, FleetController fleet,
-CarSearchController search, ProfileController profile, BookingController booking,
+CarSearchController search, ProfileController profile, RentalHistoryController history, BookingController booking,
 ILogger<MainMenuController> logger)
 {
 _menu = menu;
@@ -38,6 +40,7 @@ _session = currentUser;
 _fleet = fleet;
 _search = search;
 _profile = profile;
+        _history = history;
         _booking = booking;
 _logger = logger;
 }
@@ -103,6 +106,10 @@ var items = new List<MenuItem>
                     UserRole.Client, _booking.Run)));
         }
 
+        if (_session.Role == UserRole.Client)
+            items.Add(new MenuItem("6", "My rental history",
+                () => WithRole(UserRole.Client, _history.Run)));
+
         _menu.Run(title, items);
 }
 private void WithRole(UserRole role, Action action)
@@ -147,4 +154,5 @@ _console.WriteLine("Operation failed: " + ex.Message);
 }
 }
 }
+
 

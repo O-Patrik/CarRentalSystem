@@ -28,7 +28,10 @@ public static class RentalsModule
         });
 
         services.AddTransient<CarRental.Shared.Contracts.IRentalHistoryReader, CarRental.Rentals.Services.RentalHistoryReader>();
+        services.AddTransient<CarRental.Rentals.Views.RentalHistoryView>();
+        services.AddTransient<CarRental.Rentals.Controllers.RentalHistoryController>();
         return services;
     }
 }
+
 
