@@ -232,3 +232,93 @@ than separate calendar days.
 - Rental history: stage 6.
 - SQLite user persistence: stage 8.
 - Local JSON data and credentials are not committed.
+
+## Stage 5 - Reservation Management
+
+**Implemented by Oltean Patrik**
+
+### Features
+
+- Vehicle reservation for authenticated clients.
+- Reservation periods between 1 and 30 days.
+- Category-based pricing and discounts.
+- Prevention of overlapping reservations.
+- Maximum of two active rentals per client.
+- Prevention of reservations starting in the past.
+- Reservation cancellation with configurable fees.
+- Persistent rental storage using JSON.
+- Client reservation management through MVC.
+- Fleet protection against conflicting operations.
+
+### Business Rules
+
+| Rule | Implementation |
+|---|---|
+| Rental duration | 1-30 days |
+| Active rental limit | 2 per client |
+| Free cancellation | At least 48 hours before pickup |
+| Late cancellation | One category daily rate |
+| Overlapping periods | Rejected |
+| Adjacent periods | Allowed |
+| Past reservations | Rejected |
+
+### Architecture
+
+The Rental entity acts as a DDD aggregate root.
+
+BookingService coordinates reservation and cancellation
+operations through repository abstractions.
+
+RentalAvailabilityService provides a shared source
+of availability information for fleet management
+and vehicle searches.
+
+JsonRentalRepository persists rental data and
+protects against invalid or corrupted storage.
+
+BookingController and BookingView implement the
+reservation management console interface.
+
+Dependencies are configured through the .NET
+Generic Host and Dependency Injection.
+
+### Component Relationships
+
+```mermaid
+flowchart TD
+    MainMenuController --> BookingController
+    BookingController --> BookingView
+    BookingController --> IBookingService
+    BookingController --> ICarSearchService
+    IBookingService --> BookingService
+    BookingService --> Rental
+    BookingService --> IRentalRepository
+    BookingService --> ICarRepository
+    CarSearchService --> ICarAvailabilityReader
+    FleetService --> ICarBookingGuard
+    ICarAvailabilityReader --> RentalAvailabilityService
+    ICarBookingGuard --> RentalAvailabilityService
+    RentalAvailabilityService --> IRentalRepository
+    IRentalRepository --> JsonRentalRepository
+    JsonRentalRepository --> JSON[rentals.json]
+    JsonRentalRepository --> JSON[rentals.json]
+```
+
+### Testing
+
+- Rental aggregate invariants.
+- Reservation and cancellation rules.
+- Repository persistence.
+- Availability and overlapping periods.
+- Corrupted storage protection.
+- Console view input validation.
+- All 224 automated tests passed.
+
+### Current Limitations
+
+The application is designed for single-process execution.
+
+Complete rental history will be implemented in Stage 6.
+Vehicle pickup, return, penalties and payment completion
+will be implemented in Stage 7.
+
