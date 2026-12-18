@@ -20,6 +20,7 @@ public sealed class RentalLifecycleService
     private readonly RentalRulesOptions _rules;
     private readonly TimeProvider _clock;
     private readonly ILogger<RentalLifecycleService> _logger;
+    private readonly IRentalVehicleWriter? _atomicWriter;
 
     public RentalLifecycleService(
         IRentalRepository rentals,
@@ -27,7 +28,8 @@ public sealed class RentalLifecycleService
         ICurrentUser session,
         RentalRulesOptions rules,
         TimeProvider clock,
-        ILogger<RentalLifecycleService> logger)
+        ILogger<RentalLifecycleService> logger,
+        IRentalVehicleWriter? atomicWriter = null)
     {
         _rentals = rentals;
         _cars = cars;
@@ -35,6 +37,7 @@ public sealed class RentalLifecycleService
         _rules = rules;
         _clock = clock;
         _logger = logger;
+        _atomicWriter = atomicWriter;
     }
 
     public void PickUp(Guid rentalId, int mileage)
@@ -187,6 +190,12 @@ public sealed class RentalLifecycleService
         Rental updatedRental,
         Car updatedCar)
     {
+        if (_atomicWriter is not null)
+        {
+            _atomicWriter.Save(updatedRental, updatedCar);
+            return;
+        }
+
         _rentals.Update(updatedRental);
 
         try

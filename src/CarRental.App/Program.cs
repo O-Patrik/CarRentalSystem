@@ -1,4 +1,8 @@
-﻿using CarRental.Rentals;
+﻿using CarRental.Persistence;
+using CarRental.Persistence.Sqlite;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using CarRental.Rentals;
 using CarRental.Bookings;
 using CarRental.Fleet;
 using CarRental.Fleet.Services;
@@ -74,6 +78,34 @@ builder.Services.AddRentalsModule();
 
 builder.Services.AddBookingsModule();
 
+var storageProvider =
+    builder.Configuration["Storage:Provider"]?
+        .Trim().ToUpperInvariant() ?? "JSON";
+
+switch (storageProvider)
+{
+    case "JSON":
+        break;
+
+    case "SQLITE":
+        builder.Services.AddSqliteProvider();
+
+        // Temporary JSON user storage until Stage 8.
+        builder.Services.RemoveAll<
+            CarRental.Users.Interfaces.IUserRepository>();
+
+        builder.Services.AddSingleton<
+            CarRental.Users.Interfaces.IUserRepository>(provider =>
+                provider.GetRequiredService<
+                    CarRental.Users.Repositories.JsonUserRepository>());
+
+        break;
+
+    default:
+        throw new InvalidOperationException(
+            $"Unsupported storage provider: {storageProvider}");
+}
+
 using var host = builder.Build();
 
 var logger = host.Services
@@ -83,6 +115,16 @@ var logger = host.Services
 try
 {
     await host.StartAsync();
+
+    if (storageProvider == "SQLITE")
+    {
+        host.Services
+            .GetRequiredService<SqliteDatabaseInitializer>()
+            .Initialize();
+
+        logger.LogInformation(
+            "SQLite provider initialized. Users remain in JSON.");
+    }
     host.Services.GetRequiredService<CarRental.Rentals.Interfaces.IRentalRepository>();
 var userStorage = host.Services.GetRequiredService<
 CarRental.Users.Interfaces.IUserRepository>();
@@ -119,11 +161,3 @@ finally
 {
     await host.StopAsync();
 }
-
-
-
-
-
-
-
-
