@@ -1,4 +1,5 @@
-﻿using CarRental.Shared.Contracts;
+﻿using CarRental.Bookings.Controllers;
+using CarRental.Shared.Contracts;
 using CarRental.Shared.Enums;
 using CarRental.Users.Controllers;
 using CarRental.Fleet.Controllers;
@@ -18,12 +19,13 @@ private readonly ICurrentUser _session;
 private readonly FleetController _fleet;
 private readonly CarSearchController _search;
 private readonly ProfileController _profile;
+    private readonly BookingController _booking;
 private readonly ILogger<MainMenuController> _logger;
 public MainMenuController(ConsoleMenu menu, IConsoleService console,
 StartupController startup, LoginController login,
 RegisterController register, IAuthenticationService authentication,
 ICurrentUser currentUser, FleetController fleet,
-CarSearchController search, ProfileController profile,
+CarSearchController search, ProfileController profile, BookingController booking,
 ILogger<MainMenuController> logger)
 {
 _menu = menu;
@@ -36,6 +38,7 @@ _session = currentUser;
 _fleet = fleet;
 _search = search;
 _profile = profile;
+        _booking = booking;
 _logger = logger;
 }
 public void Run()
@@ -83,13 +86,24 @@ default:
 _console.WriteLine("Unknown role.");
 return;
 }
-_menu.Run(title, new MenuItem[]
-{
-feature,
-new("2", "My profile", () => Safe(_profile.Run)),
-new("3", "Current session", ShowSession),
-new("4", "Logout (then 0 to return)", Logout)
-});
+var items = new List<MenuItem>
+        {
+            feature,
+            new("2", "My profile", () => Safe(_profile.Run)),
+            new("3", "Current session", ShowSession),
+            new("4", "Logout (then 0 to return)", Logout)
+        };
+
+        if (role == UserRole.Client)
+        {
+            items.Add(new MenuItem(
+                "5",
+                "Manage reservations",
+                () => WithRole(
+                    UserRole.Client, _booking.Run)));
+        }
+
+        _menu.Run(title, items);
 }
 private void WithRole(UserRole role, Action action)
 {
@@ -133,3 +147,4 @@ _console.WriteLine("Operation failed: " + ex.Message);
 }
 }
 }
+

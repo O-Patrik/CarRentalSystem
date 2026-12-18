@@ -1,4 +1,6 @@
-﻿using CarRental.Bookings.Interfaces;
+﻿using CarRental.Bookings.Controllers;
+using CarRental.Bookings.Views;
+using CarRental.Bookings.Interfaces;
 using CarRental.Bookings.Services;
 using CarRental.Shared.Contracts;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +28,10 @@ public static class BookingsModule
         services.AddTransient<
             IBookingService, BookingService>();
 
+        services.AddTransient<BookingView>();
+        services.AddTransient<BookingController>();
+
         return services;
     }
 }
+
