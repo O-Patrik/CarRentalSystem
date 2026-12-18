@@ -300,4 +300,90 @@ public sealed class Rental
         Status = RentalStatus.Closed;
     }
 
+
+    internal void RestoreLifecycle(
+        RentalStatus status,
+        DateTimeOffset pickedUpAt,
+        int pickupMileage,
+        DateTimeOffset? returnedAt,
+        int? returnMileage,
+        DateTimeOffset? closedAt,
+        bool hasDamage,
+        decimal extraMileageCost,
+        decimal lateReturnCost,
+        decimal damageCost,
+        decimal? finalCost)
+    {
+        if (status != RentalStatus.InProgress &&
+            status != RentalStatus.Returned &&
+            status != RentalStatus.Closed)
+            throw new InvalidOperationException(
+                "Invalid lifecycle status.");
+
+        if (extraMileageCost < 0 ||
+            lateReturnCost < 0 ||
+            damageCost < 0)
+            throw new ArgumentException(
+                "Invalid stored costs.");
+
+        if (!hasDamage && damageCost != 0)
+            throw new ArgumentException(
+                "Invalid stored damage information.");
+
+        if (status == RentalStatus.InProgress)
+        {
+            if (returnedAt.HasValue ||
+                returnMileage.HasValue ||
+                closedAt.HasValue ||
+                finalCost.HasValue ||
+                hasDamage ||
+                extraMileageCost != 0 ||
+                lateReturnCost != 0 ||
+                damageCost != 0)
+                throw new ArgumentException(
+                    "Invalid active rental data.");
+        }
+        else
+        {
+            if (!returnedAt.HasValue ||
+                !returnMileage.HasValue ||
+                !finalCost.HasValue)
+                throw new ArgumentException(
+                    "Missing return information.");
+
+            if (returnedAt.Value < pickedUpAt ||
+                returnMileage.Value < pickupMileage)
+                throw new ArgumentException(
+                    "Invalid return information.");
+
+            if (finalCost.Value != ReservedPrice +
+                extraMileageCost + lateReturnCost + damageCost)
+                throw new ArgumentException(
+                    "Invalid stored final cost.");
+
+            if (status == RentalStatus.Returned &&
+                closedAt.HasValue)
+                throw new ArgumentException(
+                    "Unexpected payment date.");
+
+            if (status == RentalStatus.Closed &&
+                (!closedAt.HasValue ||
+                 closedAt.Value < returnedAt.Value))
+                throw new ArgumentException(
+                    "Invalid payment date.");
+        }
+
+        PickUp(pickedUpAt, pickupMileage);
+
+        ReturnedAt = returnedAt;
+        ReturnMileage = returnMileage;
+        ClosedAt = closedAt;
+        HasDamage = hasDamage;
+        ExtraMileageCost = extraMileageCost;
+        LateReturnCost = lateReturnCost;
+        DamageCost = damageCost;
+        FinalCost = finalCost;
+        Status = status;
+    }
+
 }

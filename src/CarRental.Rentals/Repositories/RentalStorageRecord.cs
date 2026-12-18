@@ -17,7 +17,16 @@ internal sealed record RentalStorageRecord(
     DateTimeOffset CreatedAt,
     RentalStatus Status,
     decimal? FinalCost,
-    DateTimeOffset? CancelledAt)
+    DateTimeOffset? CancelledAt,
+    DateTimeOffset? PickedUpAt = null,
+    int? PickupMileage = null,
+    DateTimeOffset? ReturnedAt = null,
+    int? ReturnMileage = null,
+    DateTimeOffset? ClosedAt = null,
+    bool HasDamage = false,
+    decimal ExtraMileageCost = 0m,
+    decimal LateReturnCost = 0m,
+    decimal DamageCost = 0m)
 {
     public static RentalStorageRecord FromRental(Rental rental)
     {
@@ -34,7 +43,16 @@ internal sealed record RentalStorageRecord(
             rental.CreatedAt,
             rental.Status,
             rental.FinalCost,
-            rental.CancelledAt);
+            rental.CancelledAt,
+            rental.PickedUpAt,
+            rental.PickupMileage,
+            rental.ReturnedAt,
+            rental.ReturnMileage,
+            rental.ClosedAt,
+            rental.HasDamage,
+            rental.ExtraMileageCost,
+            rental.LateReturnCost,
+            rental.DamageCost);
     }
 
     public Rental ToRental()
@@ -50,21 +68,37 @@ internal sealed record RentalStorageRecord(
             ReservedPrice,
             CreatedAt);
 
+        if (Status == RentalStatus.Reserved ||
+            Status == RentalStatus.Cancelled)
+        {
+            if (PickedUpAt.HasValue ||
+                PickupMileage.HasValue ||
+                ReturnedAt.HasValue ||
+                ReturnMileage.HasValue ||
+                ClosedAt.HasValue ||
+                HasDamage ||
+                ExtraMileageCost != 0 ||
+                LateReturnCost != 0 ||
+                DamageCost != 0)
+                throw new InvalidOperationException(
+                    "Unexpected lifecycle information.");
+        }
+
         switch (Status)
         {
             case RentalStatus.Reserved:
-
-                if (FinalCost.HasValue || CancelledAt.HasValue)
+                if (FinalCost.HasValue ||
+                    CancelledAt.HasValue)
                     throw new InvalidOperationException(
                         "Invalid reserved rental data.");
 
                 break;
 
             case RentalStatus.Cancelled:
-
-                if (!CancelledAt.HasValue || !FinalCost.HasValue)
+                if (!CancelledAt.HasValue ||
+                    !FinalCost.HasValue)
                     throw new InvalidOperationException(
-                        "Invalid cancellation data.");
+                        "Missing cancellation information.");
 
                 rental.RestoreCancellation(
                     CancelledAt.Value,
@@ -72,8 +106,32 @@ internal sealed record RentalStorageRecord(
 
                 break;
 
-            default:
+            case RentalStatus.InProgress:
+            case RentalStatus.Returned:
+            case RentalStatus.Closed:
 
+                if (CancelledAt.HasValue ||
+                    !PickedUpAt.HasValue ||
+                    !PickupMileage.HasValue)
+                    throw new InvalidOperationException(
+                        "Invalid rental lifecycle data.");
+
+                rental.RestoreLifecycle(
+                    Status,
+                    PickedUpAt.Value,
+                    PickupMileage.Value,
+                    ReturnedAt,
+                    ReturnMileage,
+                    ClosedAt,
+                    HasDamage,
+                    ExtraMileageCost,
+                    LateReturnCost,
+                    DamageCost,
+                    FinalCost);
+
+                break;
+
+            default:
                 throw new InvalidOperationException(
                     "Unsupported rental status.");
         }
