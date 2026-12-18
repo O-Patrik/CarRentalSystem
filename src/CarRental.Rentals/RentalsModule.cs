@@ -27,6 +27,8 @@ public static class RentalsModule
             };
         });
 
+        services.AddTransient<CarRental.Shared.Contracts.IRentalHistoryReader, CarRental.Rentals.Services.RentalHistoryReader>();
         return services;
     }
 }
+
