@@ -321,3 +321,83 @@ The application is designed for single-process execution.
 Complete rental history will be implemented in Stage 6.
 Vehicle pickup, return, penalties and payment completion
 will be implemented in Stage 7.
+
+## Stage 7 - Rental Lifecycle and SQLite Persistence
+
+**Contributor: Oltean Patrik**
+
+### Implemented functionality
+
+- Complete rental lifecycle management.
+- Vehicle pickup and return.
+- Additional mileage charges.
+- Late return penalties.
+- Damage charges and automatic service status.
+- Payment confirmation and rental closure.
+- Administrative rental management MVC.
+- SQLite vehicle repository.
+- SQLite rental repository.
+- Parameterized SQL queries.
+- Atomic vehicle and rental updates.
+- Transaction commit and rollback.
+- Configurable storage provider.
+
+### Rental lifecycle
+
+Reserved -> InProgress -> Returned -> Closed
+
+Reserved -> Cancelled
+
+### Architecture and design principles
+
+- Domain-Driven Design.
+- Encapsulated aggregate state.
+- Repository Pattern.
+- Dependency Injection.
+- Dependency Inversion Principle.
+- Separation of concerns.
+- Transactional persistence.
+- Model-View-Controller architecture.
+
+The Rental aggregate encapsulates lifecycle transitions
+and financial calculations.
+
+JSON and SQLite share the same rental reconstruction
+and validation mechanism.
+
+SQLite transactions guarantee atomic persistence of
+vehicle pickup and return updates.
+
+### Storage providers
+
+JSON remains the default storage provider.
+
+Run with JSON:
+
+    dotnet run --project src/CarRental.App -- --Storage:Provider=Json
+
+Run with SQLite:
+
+    dotnet run --project src/CarRental.App -- --Storage:Provider=Sqlite
+
+### Automated testing
+
+Tests cover:
+
+- Rental lifecycle transitions.
+- Invalid business operations.
+- Mileage and late return penalties.
+- Damage costs.
+- Payment confirmation.
+- Administrative workflows.
+- SQLite persistence.
+- Database constraints.
+- Transaction commit and rollback.
+
+### Current limitations
+
+- User accounts remain in JSON until Stage 8.
+- JSON and SQLite datasets are independent.
+- Automatic data migration is not implemented.
+- Multi-instance concurrency is not fully supported.
+- External payment gateway integration is not implemented.
