@@ -1,8 +1,9 @@
-﻿using CarRental.Persistence.Sqlite;
+﻿using CarRental.Web.Infrastructure.Seeding;
+using CarRental.Persistence.Sqlite;
 using CarRental.Web.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Mvc;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed-demo").ToArray());
 
 builder.Host.UseDefaultServiceProvider(options =>
 {
@@ -21,6 +22,8 @@ builder.Services.AddWebSecurity();
 builder.Services.AddWebBusiness(
     builder.Configuration);
 
+builder.Services.AddScoped<DemoFleetSeeder>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -29,6 +32,15 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<SqliteDatabaseInitializer>();
 
     initializer.Initialize();
+
+    if (args.Contains("--seed-demo", StringComparer.Ordinal))
+    {
+        scope.ServiceProvider
+            .GetRequiredService<DemoFleetSeeder>()
+            .Seed();
+
+        return;
+    }
 }
 
 if (!app.Environment.IsDevelopment())
