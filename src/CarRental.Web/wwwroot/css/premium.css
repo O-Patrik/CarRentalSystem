@@ -1068,3 +1068,90 @@ body {
     color: #c4b5fd;
     background: rgba(139, 92, 246, .12);
 }
+
+/* Rental operations dashboard */
+
+.rental-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    background: #151e2e;
+    border: 1px solid #29364b;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 30px 0;
+}
+
+.rental-filter label {
+    color: #94a3b8;
+}
+
+.rental-filter select {
+    background: #0b1220;
+    color: #f8fafc;
+    border: 1px solid #29364b;
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 180px;
+}
+
+.rental-pending-action {
+    display: inline-block;
+    color: #d5b681;
+    background: rgba(213, 182, 129, .08);
+    border: 1px solid rgba(213, 182, 129, .25);
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.admin-table-panel {
+    overflow-x: auto;
+}
+
+@media (max-width: 650px) {
+    .rental-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+/* Rental lifecycle forms */
+
+.rental-operation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 25px;
+}
+
+.rental-operation-form label {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.rental-operation-form input:not([type="hidden"]),
+.rental-operation-form select {
+    width: 100%;
+    background: #0b1220;
+    border: 1px solid #29364b;
+    border-radius: 8px;
+    color: #f8fafc;
+    padding: 14px;
+}
+
+.rental-operation-form input:focus,
+.rental-operation-form select:focus {
+    outline: 1px solid #d5b681;
+}
+
+.rental-operation-form button {
+    margin-top: 15px;
+}
+
+.checkout-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}

@@ -29,22 +29,22 @@ public sealed class AdminFleetController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(VehicleFormViewModel model)
+    public IActionResult Create(VehicleFormViewModel form)
     {
-        model.IsEdit = false;
+        form.IsEdit = false;
 
         if (!ModelState.IsValid)
-            return View("VehicleForm", model);
+            return View("VehicleForm", form);
 
         try
         {
             _fleet.AddCar(
-                model.PlateNumber,
-                model.Brand,
-                model.Model,
-                model.Year,
-                model.Category,
-                model.Kilometers);
+                form.PlateNumber,
+                form.Brand,
+                form.Model,
+                form.Year,
+                form.Category,
+                form.Kilometers);
 
             TempData["Success"] = "Vehicle added successfully.";
 
@@ -57,7 +57,7 @@ public sealed class AdminFleetController : Controller
         {
             ModelState.AddModelError("", ex.Message);
 
-            return View("VehicleForm", model);
+            return View("VehicleForm", form);
         }
     }
 
@@ -88,25 +88,25 @@ public sealed class AdminFleetController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(Guid id, VehicleFormViewModel model)
+    public IActionResult Edit(Guid id, VehicleFormViewModel form)
     {
-        model.Id = id;
-        model.IsEdit = true;
+        form.Id = id;
+        form.IsEdit = true;
 
-        ModelState.Remove(nameof(model.Kilometers));
+        ModelState.Remove(nameof(form.Kilometers));
 
         if (!ModelState.IsValid)
-            return View("VehicleForm", model);
+            return View("VehicleForm", form);
 
         try
         {
             _fleet.UpdateCar(
                 id,
-                model.PlateNumber,
-                model.Brand,
-                model.Model,
-                model.Year,
-                model.Category);
+                form.PlateNumber,
+                form.Brand,
+                form.Model,
+                form.Year,
+                form.Category);
 
             TempData["Success"] = "Vehicle updated successfully.";
 
@@ -119,7 +119,7 @@ public sealed class AdminFleetController : Controller
         {
             ModelState.AddModelError("", ex.Message);
 
-            return View("VehicleForm", model);
+            return View("VehicleForm", form);
         }
     }
 

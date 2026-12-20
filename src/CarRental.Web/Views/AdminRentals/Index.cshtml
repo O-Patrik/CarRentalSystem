@@ -1,0 +1,223 @@
+﻿@using CarRental.Shared.Enums
+@model IReadOnlyList<CarRental.Rentals.Models.RentalManagementSummary>
+
+@{
+    ViewData["Title"] = "Rental management";
+    var selected = ViewData["SelectedStatus"] as string ?? "";
+    var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Bucharest");
+}
+
+<div class="admin-shell">
+
+    <aside class="admin-sidebar">
+
+        <p class="admin-eyebrow">MANAGEMENT</p>
+
+        <h3>Administration</h3>
+
+        <a asp-controller="AdminFleet" asp-action="Index">
+            Fleet management
+        </a>
+
+        <a asp-controller="AdminRentals"
+           asp-action="Index"
+           class="active">
+            Rental management
+        </a>
+
+        <span>Analytics</span>
+
+        <a asp-controller="Home" asp-action="Index">
+            Back to website
+        </a>
+
+    </aside>
+
+    <section class="admin-content">
+
+        <div class="admin-heading">
+
+            <p class="admin-eyebrow">ADMINISTRATION</p>
+
+            <h1>Rental management.</h1>
+
+            <p>Manage reservations, handovers, returns and payments.</p>
+
+        </div>
+
+        @if (TempData["Success"] is string success)
+        {
+            <div class="admin-alert-success">@success</div>
+        }
+
+        @if (TempData["Error"] is string error)
+        {
+            <div class="admin-alert-error">@error</div>
+        }
+
+        <p class="admin-eyebrow">SELECTED RENTAL RECORDS</p>
+
+        <div class="admin-stats">
+
+            <article>
+                <span>Reserved</span>
+                <h2>@Model.Count(x => x.Status == RentalStatus.Reserved)</h2>
+            </article>
+
+            <article>
+                <span>In progress</span>
+                <h2>@Model.Count(x => x.Status == RentalStatus.InProgress)</h2>
+            </article>
+
+            <article>
+                <span>Awaiting payment</span>
+                <h2>@Model.Count(x => x.Status == RentalStatus.Returned)</h2>
+            </article>
+
+            <article>
+                <span>Completed</span>
+<h2>@Model.Count(x => x.Status == RentalStatus.Closed)</h2>
+            </article>
+
+        </div>
+
+        <form method="get" class="rental-filter">
+
+            <label for="status">Filter by status</label>
+
+            <select id="status" name="status">
+
+                <option value="">All rentals</option>
+
+                @foreach (var status in Enum.GetValues<RentalStatus>())
+                {
+                    <option value="@status"
+                            selected="@(selected == status.ToString() ? "selected" : null)">
+                        @status
+                    </option>
+                }
+
+            </select>
+
+            <button type="submit" class="premium-button">
+                Apply filter
+            </button>
+
+            <a asp-action="Index" class="admin-action">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="admin-table-panel">
+
+            <h2>Rental records (@Model.Count)</h2>
+
+            @if (Model.Count == 0)
+            {
+                <p>No rentals match the selected filter.</p>
+            }
+            else
+            {
+                <table class="client-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Category</th>
+                            <th>Pick-up</th>
+                            <th>Return</th>
+                            <th>Status</th>
+                            <th>Reserved price</th>
+                            <th>Final cost</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var rental in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@rental.PlateNumber</strong>
+                                </td>
+
+                                <td>@rental.Category</td>
+
+                                <td>
+                                    @TimeZoneInfo.ConvertTime(rental.StartDate, zone).ToString("dd MMM, HH:mm")
+                                </td>
+
+                                <td>
+                                    @TimeZoneInfo.ConvertTime(rental.EndDate, zone).ToString("dd MMM, HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="history-status status-@rental.Status.ToString().ToLowerInvariant()">
+                                        @rental.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @rental.ReservedPrice.ToString("N2") RON
+                                </td>
+
+                                <td>
+                                    @(rental.FinalCost.HasValue
+                                        ? rental.FinalCost.Value.ToString("N2") + " RON"
+                                        : "-")
+                                </td>
+
+                                <td>
+
+                                    @switch (rental.Status)
+                                    {
+                                        case RentalStatus.Reserved:
+                                            <a asp-action="Details"
+   asp-route-id="@rental.Id"
+   class="admin-action">
+    Pick up
+</a>
+                                            break;
+
+                                        case RentalStatus.InProgress:
+                                            <a asp-action="Details"
+   asp-route-id="@rental.Id"
+   class="admin-action">
+    Return vehicle
+</a>
+                                            break;
+
+                                        case RentalStatus.Returned:
+                                            <a asp-action="Details"
+   asp-route-id="@rental.Id"
+   class="admin-action">
+    Confirm payment
+</a>
+                                            break;
+
+                                        case RentalStatus.Closed:
+                                            <a asp-action="Details" asp-route-id="@rental.Id" class="admin-action">View details</a>
+                                            break;
+
+                                        case RentalStatus.Cancelled:
+                                            <a asp-action="Details" asp-route-id="@rental.Id" class="admin-action">View details</a>
+                                            break;
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            }
+
+        </div>
+
+    </section>
+
+</div>
