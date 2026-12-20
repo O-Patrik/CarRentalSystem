@@ -999,3 +999,72 @@ body {
         width: 100%;
     }
 }
+
+/* Client dashboard and rental history */
+
+.client-sidebar a:hover {
+    color: #d5b681;
+    background: rgba(213, 182, 129, .08);
+}
+
+.client-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    white-space: nowrap;
+}
+
+.client-history-table th,
+.client-history-table td {
+    padding: 18px 14px;
+    text-align: left;
+    border-bottom: 1px solid #29364b;
+}
+
+.client-history-table th {
+    color: #94a3b8;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.client-history-table tbody tr:hover {
+    background: rgba(255, 255, 255, .025);
+}
+
+.client-book-button {
+    display: inline-block;
+    margin-top: 30px;
+}
+
+.history-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.history-status.status-reserved {
+    color: #93c5fd;
+    background: rgba(59, 130, 246, .12);
+}
+
+.history-status.status-closed {
+    color: #86efac;
+    background: rgba(34, 197, 94, .12);
+}
+
+.history-status.status-cancelled {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, .12);
+}
+
+.history-status.status-inprogress {
+    color: #fde68a;
+    background: rgba(245, 158, 11, .12);
+}
+
+.history-status.status-returned {
+    color: #c4b5fd;
+    background: rgba(139, 92, 246, .12);
+}

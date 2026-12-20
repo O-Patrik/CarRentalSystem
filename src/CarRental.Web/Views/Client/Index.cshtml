@@ -1,0 +1,103 @@
+﻿@model CarRental.Web.ViewModels.Client.ClientDashboardViewModel
+
+@{
+    ViewData["Title"] = "My account";
+}
+
+<div class="admin-shell">
+
+    <partial name="_ClientSidebar" />
+
+    <section class="admin-content">
+
+        <div class="admin-heading">
+
+            <p class="admin-eyebrow">PERSONAL DASHBOARD</p>
+
+            <h1>Welcome back, @Model.Username.</h1>
+
+            <p>Your journeys, all in one place.</p>
+
+        </div>
+
+        <div class="admin-stats">
+
+            <article>
+                <span>Reservations</span>
+                <h2>@Model.ActiveReservations</h2>
+            </article>
+
+            <article>
+                <span>Completed rentals</span>
+                <h2>@Model.CompletedRentals</h2>
+            </article>
+
+            <article>
+                <span>Total rental records</span>
+                <h2>@Model.TotalRentals</h2>
+            </article>
+
+            <article>
+                <span>Completed rental costs</span>
+                <h2>@Model.TotalSpent.ToString("N2") RON</h2>
+            </article>
+
+        </div>
+
+        <div class="admin-table-panel">
+
+            <h2>Recent activity</h2>
+
+            @if (Model.RecentActivity.Count == 0)
+            {
+                <p>No rental activity yet.</p>
+            }
+            else
+            {
+                <table class="client-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Pick-up</th>
+                            <th>Return</th>
+                            <th>Status</th>
+                            <th>Final cost</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var rental in Model.RecentActivity)
+                        {
+                            <tr>
+                                <td>@rental.PlateNumber</td>
+                                <td>@rental.StartDate.ToString("dd MMM yyyy")</td>
+                                <td>@rental.EndDate.ToString("dd MMM yyyy")</td>
+                                <td>@rental.Status</td>
+                                <td>
+                                    @(rental.FinalCost?.ToString("N2") ?? "-")
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            }
+
+            <a asp-action="History" class="admin-action">
+                View full history
+            </a>
+
+        </div>
+
+        <a asp-controller="Booking"
+           asp-action="Index"
+           class="premium-button client-book-button">
+            Book your next journey
+        </a>
+
+    </section>
+
+</div>

@@ -1,0 +1,91 @@
+﻿@model IReadOnlyList<CarRental.Shared.Contracts.RentalHistoryEntry>
+
+@{
+    ViewData["Title"] = "Rental history";
+    var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Bucharest");
+}
+
+<div class="admin-shell">
+
+    <partial name="_ClientSidebar" />
+
+    <section class="admin-content">
+
+        <div class="admin-heading">
+
+            <p class="admin-eyebrow">MY ACCOUNT</p>
+
+            <h1>Rental history.</h1>
+
+            <p>Track your previous and current rentals.</p>
+
+        </div>
+
+        <div class="admin-table-panel">
+
+            <h2>All rentals (@Model.Count)</h2>
+
+            @if (Model.Count == 0)
+            {
+                <p>You have no rental history yet.</p>
+            }
+            else
+            {
+                <table class="client-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Pick-up</th>
+                            <th>Return</th>
+                            <th>Status</th>
+                            <th>Final cost</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var rental in Model)
+                        {
+                            <tr>
+                                <td>@rental.PlateNumber</td>
+
+                                <td>
+                                    @TimeZoneInfo.ConvertTime(rental.StartDate, zone).ToString("dd MMM yyyy, HH:mm")
+                                </td>
+
+                                <td>
+                                    @TimeZoneInfo.ConvertTime(rental.EndDate, zone).ToString("dd MMM yyyy, HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="history-status status-@rental.Status.ToString().ToLowerInvariant()">
+                                        @rental.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (rental.FinalCost.HasValue)
+                                    {
+                                        <strong>
+                                            @rental.FinalCost.Value.ToString("N2") RON
+                                        </strong>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            }
+
+        </div>
+
+    </section>
+
+</div>
