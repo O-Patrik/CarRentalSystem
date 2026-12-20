@@ -35,7 +35,7 @@ public sealed class SqliteDatabaseInitializer
         int version = Convert.ToInt32(
             command.ExecuteScalar());
 
-        if (version > 1)
+        if (version > 2)
             throw new InvalidOperationException(
                 "Unsupported database schema version.");
 
@@ -156,7 +156,20 @@ public sealed class SqliteDatabaseInitializer
                 ON Rentals(CarId)
                 WHERE Status = 'InProgress';
 
-            PRAGMA user_version = 1;
+            CREATE TABLE IF NOT EXISTS Users
+            (
+                Id TEXT NOT NULL PRIMARY KEY,
+
+                Username TEXT NOT NULL
+                    COLLATE NOCASE UNIQUE,
+
+                PasswordHash TEXT NOT NULL,
+
+                Role TEXT NOT NULL
+                    CHECK (Role IN ('Client', 'Administrator'))
+            );
+
+            PRAGMA user_version = 2;
             """;
 
         command.ExecuteNonQuery();
