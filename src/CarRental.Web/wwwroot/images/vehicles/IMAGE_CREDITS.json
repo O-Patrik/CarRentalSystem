@@ -1,0 +1,42 @@
+{
+  "dacia-logan": {
+    "title": "File:2023 Dacia Logan III IMG 9678.jpg",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Dacia_Logan_III_IMG_9678.jpg",
+    "changes": "Cropped to 16:9 and converted to WebP; representative model image."
+  },
+  "audi-rs6-avant": {
+    "title": "File:Audi RS6 Avant C8 1X7A0305.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi_RS6_Avant_C8_1X7A0305.jpg",
+    "changes": "Cropped to 16:9 and converted to WebP; representative model image."
+  },
+  "volkswagen-golf": {
+    "title": "File:Volkswagen Golf VIII R Variant 1X7A0415.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_VIII_R_Variant_1X7A0415.jpg",
+    "changes": "Cropped to 16:9 and converted to WebP; representative model image."
+  },
+  "skoda-octavia": {
+    "title": "File:Skoda Octavia IV Combi RS 1X7A0352.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skoda_Octavia_IV_Combi_RS_1X7A0352.jpg",
+    "changes": "Cropped to 16:9 and converted to WebP; representative model image."
+  },
+  "audi-q5": {
+    "title": "File:Audi Q5 FY 50 TFSI e Facelift IMG 5284.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi_Q5_FY_50_TFSI_e_Facelift_IMG_5284.jpg",
+    "changes": "Cropped to 16:9 and converted to WebP; representative model image."
+  }
+}

@@ -1,0 +1,110 @@
+﻿@model CarRental.Web.ViewModels.Bookings.BookingSearchViewModel
+
+@{
+    ViewData["Title"] = "Reservations";
+}
+
+<section class="catalog-section">
+
+    <p class="admin-eyebrow">CARRENTAL. - RESERVATIONS</p>
+
+    <h1>Plan your journey.</h1>
+
+    <p class="admin-form-description">
+        Choose your rental period and discover available vehicles.
+    </p>
+
+    <div class="admin-form-card booking-search-card">
+
+        <form asp-action="Search" method="post">
+
+            <div asp-validation-summary="All"
+                 class="admin-validation"></div>
+
+            <div class="admin-form-grid">
+
+                <div class="admin-field">
+                    <label asp-for="StartDate"></label>
+
+                    <input asp-for="StartDate"
+                           type="datetime-local"
+                           asp-format="{0:yyyy-MM-ddTHH:mm}" />
+
+                    <span asp-validation-for="StartDate"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="EndDate"></label>
+
+                    <input asp-for="EndDate"
+                           type="datetime-local"
+                           asp-format="{0:yyyy-MM-ddTHH:mm}" />
+
+                    <span asp-validation-for="EndDate"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="Category"></label>
+
+                    <select asp-for="Category">
+                        <option value="">All categories</option>
+                        <option value="Economic">Economic</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Premium">Premium</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <p class="admin-form-description">
+                All rental times use Romania local time.
+            </p>
+
+            <button type="submit" class="premium-button">
+                Search available vehicles
+            </button>
+
+        </form>
+
+    </div>
+
+    @if (Model.HasSearched)
+    {
+        <div class="booking-results">
+
+            <h2>@Model.Vehicles.Count available vehicles</h2>
+
+            @if (Model.Vehicles.Count == 0)
+            {
+                <p>No vehicles available for this period.</p>
+            }
+
+            @foreach (var car in Model.Vehicles)
+            {
+                <article class="booking-result-card">
+
+                    <div>
+                        <p class="admin-eyebrow">@car.Category</p>
+
+                        <h3>@car.Brand @car.Model</h3>
+
+                        <p>@car.Year - @car.RentalDays days</p>
+                    </div>
+
+                    <div class="booking-result-price">
+                        <small>Total rental price</small>
+
+                        <h3>@car.TotalPrice.ToString("N2") RON</h3>
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

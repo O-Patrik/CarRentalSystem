@@ -1,5 +1,6 @@
 ﻿using CarRental.Fleet.Interfaces;
 using CarRental.Fleet.Models;
+using CarRental.Web.Services;
 using CarRental.Web.ViewModels.Fleet;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +11,14 @@ namespace CarRental.Web.Controllers;
 public sealed class CatalogController : Controller
 {
     private readonly ICarRepository _cars;
+    private readonly VehicleImageResolver _images;
 
-    public CatalogController(ICarRepository cars)
+    public CatalogController(
+        ICarRepository cars,
+        VehicleImageResolver images)
     {
         _cars = cars;
+        _images = images;
     }
 
     [HttpGet]
@@ -22,27 +27,34 @@ public sealed class CatalogController : Controller
         string? search)
     {
         var vehicles = _cars.GetAll()
-            .Where(c => c.Status == CarStatus.Available)
-            .Where(c =>
+
+            .Where(car =>
+                car.Status == CarStatus.Available)
+
+            .Where(car =>
                 string.IsNullOrWhiteSpace(category) ||
-                c.Category.Name.Equals(
-                    category,
+                car.Category.Name.Equals(
+                    category.Trim(),
                     StringComparison.OrdinalIgnoreCase))
-            .Where(c =>
+
+            .Where(car =>
                 string.IsNullOrWhiteSpace(search) ||
-                $"{c.Brand} {c.Model}".Contains(
-                    search,
+                $"{car.Brand} {car.Model}".Contains(
+                    search.Trim(),
                     StringComparison.OrdinalIgnoreCase))
-            .OrderBy(c => c.Category.DailyRate)
-            .ThenBy(c => c.Brand)
-            .Select(c => new CatalogVehicleViewModel(
-                c.Id,
-                c.Brand,
-                c.Model,
-                c.Year,
-                c.Category.Name,
-                c.Category.DailyRate,
-                "/images/vehicles/placeholder.svg"))
+
+            .OrderBy(car => car.Category.DailyRate)
+            .ThenBy(car => car.Brand)
+
+            .Select(car => new CatalogVehicleViewModel(
+                car.Id,
+                car.Brand,
+                car.Model,
+                car.Year,
+                car.Category.Name,
+                car.CalculatePrice(1),
+                _images.Resolve(car.Brand, car.Model)))
+
             .ToList()
             .AsReadOnly();
 

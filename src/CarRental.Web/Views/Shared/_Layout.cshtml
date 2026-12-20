@@ -43,6 +43,11 @@
        asp-action="Index">Admin panel</a>
 }
 
+@if (User.IsInRole("Client"))
+{
+    <a asp-controller="Booking"
+       asp-action="Index">Reservations</a>
+}
 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <span class="nav-username">

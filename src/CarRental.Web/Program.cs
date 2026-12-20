@@ -1,4 +1,5 @@
-﻿using CarRental.Web.Infrastructure.Seeding;
+﻿using CarRental.Web.Services;
+using CarRental.Web.Infrastructure.Seeding;
 using CarRental.Persistence.Sqlite;
 using CarRental.Web.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Mvc;
@@ -23,6 +24,8 @@ builder.Services.AddWebBusiness(
     builder.Configuration);
 
 builder.Services.AddScoped<DemoFleetSeeder>();
+
+builder.Services.AddSingleton<VehicleImageResolver>();
 
 var app = builder.Build();
 
