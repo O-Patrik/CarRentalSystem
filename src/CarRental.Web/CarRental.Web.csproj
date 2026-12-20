@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CarRental.Shared\CarRental.Shared.csproj" />
+    <ProjectReference Include="..\CarRental.Users\CarRental.Users.csproj" />
+    <ProjectReference Include="..\CarRental.Fleet\CarRental.Fleet.csproj" />
+    <ProjectReference Include="..\CarRental.Bookings\CarRental.Bookings.csproj" />
+    <ProjectReference Include="..\CarRental.Rentals\CarRental.Rentals.csproj" />
+    <ProjectReference Include="..\CarRental.Reports\CarRental.Reports.csproj" />
+    <ProjectReference Include="..\CarRental.Persistence\CarRental.Persistence.csproj" />
+    <ProjectReference Include="..\RentalFramework.Core\RentalFramework.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
