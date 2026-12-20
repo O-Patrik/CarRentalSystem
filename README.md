@@ -411,3 +411,45 @@ Both providers implement the shared IRepository contract.
 Password hashing and authentication services are unchanged.
 Use --setup-admin with --Storage:Provider=Sqlite for a new database.
 No automatic JSON account migration or historical ID reconciliation.
+
+## Reporting and Analytics
+
+The administrator dashboard provides:
+
+- Monthly fleet utilization.
+- Custom reporting periods.
+- Revenue grouped by vehicle category.
+- Revenue grouped by vehicle.
+- Rental status distribution.
+- Extra mileage and late return statistics.
+- Damage charges and cancellation fees.
+
+Vehicle utilization is calculated using actual rental
+intervals, with overlapping intervals merged to prevent
+double counting.
+
+Confirmed payments are distinguished from cancellation
+fees due in the console presentation.
+
+## Reusable Framework Demonstration
+
+RentalFramework.Core is demonstrated through an independent
+equipment rental application.
+
+Run the demonstration:
+
+    dotnet run --project examples/EquipmentRental.Demo
+
+The demonstration includes equipment availability,
+rental price calculation and return operations.
+
+## Technical Documentation
+
+- [System architecture](docs/architecture.md)
+- [UML class diagram](docs/class-diagram.md)
+- [Rental lifecycle](docs/rental-lifecycle.md)
+- [Database architecture](docs/database.md)
+- [Reusable framework](docs/framework.md)
+- [Testing strategy](docs/testing.md)
+- [Design decisions](docs/design-decisions.md)
+- [Team contributions](docs/contributions.md)
