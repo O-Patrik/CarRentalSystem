@@ -401,3 +401,13 @@ Tests cover:
 - Automatic data migration is not implemented.
 - Multi-instance concurrency is not fully supported.
 - External payment gateway integration is not implemented.
+
+## Stage 8 - SQLite User Persistence
+
+Owner: Vlad. SQLite schema v2 adds Users and preserves fleet/rentals.
+JSON remains the default. SQLite now uses its own user repository.
+The Stage 7 JSON fallback for SQLite users is superseded.
+Both providers implement the shared IRepository contract.
+Password hashing and authentication services are unchanged.
+Use --setup-admin with --Storage:Provider=Sqlite for a new database.
+No automatic JSON account migration or historical ID reconciliation.
