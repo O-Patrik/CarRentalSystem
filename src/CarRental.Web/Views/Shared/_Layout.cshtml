@@ -37,7 +37,13 @@
                 <a asp-controller="Catalog"
                    asp-action="Index">Our fleet</a>
 
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (User.IsInRole("Administrator"))
+{
+    <a asp-controller="AdminFleet"
+       asp-action="Index">Admin panel</a>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
                 {
                     <span class="nav-username">
                         @User.Identity.Name

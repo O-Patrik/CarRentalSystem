@@ -1,0 +1,117 @@
+﻿@model IReadOnlyList<CarRental.Fleet.Models.CarSummary>
+
+@{
+    ViewData["Title"] = "Fleet management";
+
+    var available = Model.Count(c =>
+        c.Status.ToString() == "Available");
+
+    var rented = Model.Count(c =>
+        c.Status.ToString() == "Rented");
+
+    var service = Model.Count(c =>
+        c.Status.ToString() == "InService");
+}
+
+<div class="admin-shell">
+
+    <aside class="admin-sidebar">
+        <h3>Management</h3>
+
+        <a asp-controller="AdminFleet"
+           asp-action="Index"
+           class="admin-active">Fleet management</a>
+
+        <span>Overview</span>
+        <span>Bookings</span>
+        <span>Rentals</span>
+        <span>Clients</span>
+        <span>Analytics</span>
+        <span>Settings</span>
+
+        <a asp-controller="Home"
+           asp-action="Index">Back to website</a>
+    </aside>
+
+    <section class="admin-content">
+
+        <div class="admin-heading">
+            <div>
+                <p class="admin-eyebrow">ADMINISTRATION</p>
+                <h1>Fleet management</h1>
+                <p>Manage your vehicles and availability.</p>
+            </div>
+        </div>
+
+        <div class="admin-stats">
+            <article class="admin-stat">
+                <span>Total vehicles</span>
+                <strong>@Model.Count</strong>
+            </article>
+
+            <article class="admin-stat">
+                <span>Available</span>
+                <strong>@available</strong>
+            </article>
+
+            <article class="admin-stat">
+                <span>Rented</span>
+                <strong>@rented</strong>
+            </article>
+
+            <article class="admin-stat">
+                <span>In service</span>
+                <strong>@service</strong>
+            </article>
+        </div>
+
+        <div class="admin-table-panel">
+
+            <h2>Vehicles</h2>
+
+            <div class="admin-table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Plate</th>
+                            <th>Category</th>
+                            <th>Year</th>
+                            <th>Mileage</th>
+                            <th>Base rate</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var car in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>
+                                        @car.Brand @car.Model
+                                    </strong>
+                                </td>
+                                <td>@car.PlateNumber</td>
+                                <td>@car.Category</td>
+                                <td>@car.Year</td>
+                                <td>@car.Kilometers.ToString("N0") km</td>
+                                <td>@car.DailyRate.ToString("N2") RON</td>
+                                <td>
+                                    <span class="admin-status status-@car.Status.ToString().ToLowerInvariant()">
+                                        @car.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (Model.Count == 0)
+                {
+                    <p>No vehicles registered.</p>
+                }
+            </div>
+        </div>
+    </section>
+</div>
