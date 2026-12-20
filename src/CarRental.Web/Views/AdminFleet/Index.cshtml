@@ -67,7 +67,23 @@
 
         <div class="admin-table-panel">
 
-            <h2>Vehicles</h2>
+            <div class="admin-table-heading">
+    <h2>Vehicles</h2>
+
+    <a asp-action="Create" class="premium-button">
+        + Add vehicle
+    </a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="admin-alert-success">@success</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="admin-alert-error">@error</div>
+}
 
             <div class="admin-table-scroll">
                 <table class="admin-table">
@@ -79,7 +95,7 @@
                             <th>Year</th>
                             <th>Mileage</th>
                             <th>Base rate</th>
-                            <th>Status</th>
+                            <th>Status</th><th>Actions</th>
                         </tr>
                     </thead>
 
@@ -102,6 +118,60 @@
                                         @car.Status
                                     </span>
                                 </td>
+<td>
+    <div class="admin-row-actions">
+
+        @if (car.Status.ToString() != "Rented")
+        {
+            <a asp-action="Edit"
+               asp-route-id="@car.Id"
+               class="admin-action">Edit</a>
+        }
+
+        @if (car.Status.ToString() == "Available")
+        {
+            <form asp-action="EnterService"
+                  asp-route-id="@car.Id"
+                  method="post">
+
+                <button class="admin-action" type="submit">
+                    Service
+                </button>
+
+            </form>
+        }
+
+        @if (car.Status.ToString() == "InService")
+        {
+            <form asp-action="ExitService"
+                  asp-route-id="@car.Id"
+                  method="post">
+
+                <button class="admin-action" type="submit">
+                    Make available
+                </button>
+
+            </form>
+        }
+
+        @if (car.Status.ToString() != "Rented")
+        {
+            <form asp-action="Delete"
+                  asp-route-id="@car.Id"
+                  method="post"
+                  onsubmit="return confirm('Delete this vehicle permanently?');">
+
+                <button class="admin-action admin-danger"
+                        type="submit">
+                    Delete
+                </button>
+
+            </form>
+        }
+
+    </div>
+</td>
+
                             </tr>
                         }
                     </tbody>
