@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "Access denied";
+}
+
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="auth-eyebrow">ERROR 403</span>
+        <h1>Access denied.</h1>
+
+        <p class="auth-description">
+            You do not have permission to access this page.
+        </p>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="auth-button">
+            Return home
+        </a>
+    </div>
+</section>

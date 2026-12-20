@@ -1,0 +1,60 @@
+﻿@model CarRental.Web.ViewModels.Account.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="auth-eyebrow">YOUR JOURNEY STARTS HERE</span>
+
+        <h1>Welcome back.</h1>
+
+        <p class="auth-description">
+            Sign in to manage your rental experience.
+        </p>
+
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success">@success</div>
+        }
+
+        <form asp-action="Login" method="post">
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="auth-field">
+                <label asp-for="Username"></label>
+                <input asp-for="Username"
+                       autocomplete="username"
+                       placeholder="Enter your username" />
+                <span asp-validation-for="Username"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password"
+                       autocomplete="current-password"
+                       placeholder="Enter your password" />
+                <span asp-validation-for="Password"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="auth-button">
+                Sign in
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            New here?
+            <a asp-action="Register">Create an account</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

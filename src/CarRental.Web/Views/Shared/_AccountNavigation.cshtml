@@ -1,0 +1,40 @@
+﻿<ul class="navbar-nav ms-auto">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item">
+            <span class="nav-link">
+                @User.Identity.Name
+                @if (User.IsInRole("Administrator"))
+                {
+                    <span class="badge bg-dark">Admin</span>
+                }
+            </span>
+        </li>
+
+        <li class="nav-item">
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-outline-dark">
+                    Logout
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-controller="Account"
+               asp-action="Login">Login</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-controller="Account"
+               asp-action="Register">Register</a>
+        </li>
+    }
+</ul>
