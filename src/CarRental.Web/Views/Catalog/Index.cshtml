@@ -1,0 +1,113 @@
+﻿@model CarRental.Web.ViewModels.Fleet.CatalogViewModel
+
+@{
+    ViewData["Title"] = "Our fleet";
+}
+
+<section class="catalog-section">
+
+    <span class="hero-eyebrow">FIND YOUR NEXT DRIVE</span>
+
+    <h1 class="section-heading mt-3">
+        Explore our fleet.
+    </h1>
+
+    <form method="get"
+          asp-action="Index"
+          class="catalog-filters">
+
+        <input type="search"
+               name="search"
+               value="@Model.Search"
+               placeholder="Search brand or model" />
+
+        <select name="category">
+
+            <option value="">All categories</option>
+
+            @foreach (var category in
+                new[] { "Economic", "SUV", "Premium" })
+            {
+                <option value="@category"
+                        selected="@(Model.Category == category)">
+                    @category
+                </option>
+            }
+
+        </select>
+
+        <button class="premium-button" type="submit">
+            Search vehicles
+        </button>
+
+        <a class="premium-outline" asp-action="Index">
+            Reset
+        </a>
+
+    </form>
+
+    <p class="catalog-count">
+        @Model.Vehicles.Count vehicles found
+    </p>
+
+    @if (Model.Vehicles.Count == 0)
+    {
+        <div class="feature-card">
+            <h3>No vehicles found.</h3>
+            <p>
+                Try different filters or check back later.
+            </p>
+        </div>
+    }
+
+    <div class="vehicle-grid">
+
+        @foreach (var car in Model.Vehicles)
+        {
+            <article class="vehicle-card">
+
+                <div class="vehicle-image">
+                    <img src="@car.ImageUrl"
+                         alt="@car.Brand @car.Model"
+                         loading="lazy" />
+                </div>
+
+                <div class="vehicle-body">
+
+                    <span class="vehicle-category">
+                        @car.Category
+                    </span>
+
+                    <h2>@car.Brand @car.Model</h2>
+
+                    <p class="vehicle-year">
+                        Model year @car.Year
+                    </p>
+
+                    <div class="vehicle-price">
+                        <strong>@car.DailyRate.ToString("F0") RON</strong>
+                        <span>/ base day</span>
+                    </div>
+
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a class="premium-button"
+                           asp-controller="Account"
+                           asp-action="Login">
+                            Sign in to book
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="vehicle-note">
+                            Online booking coming next.
+                        </span>
+                    }
+
+                </div>
+            </article>
+        }
+
+    </div>
+
+</section>

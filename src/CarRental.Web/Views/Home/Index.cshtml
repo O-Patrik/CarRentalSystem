@@ -1,8 +1,77 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Premium mobility";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-section">
+    <div class="hero-content">
+
+        <span class="hero-eyebrow">
+            ELEVATE YOUR JOURNEY
+        </span>
+
+        <h1>
+            Drive beyond<br />
+            <span>expectations.</span>
+        </h1>
+
+        <p>
+            Discover a better way to rent.
+            Exceptional vehicles, transparent pricing
+            and effortless reservations.
+        </p>
+
+        <div class="hero-actions">
+
+            <a class="premium-button"
+               asp-controller="Catalog"
+               asp-action="Index">
+                Explore our fleet
+            </a>
+
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="premium-outline"
+                   asp-controller="Account"
+                   asp-action="Register">
+                    Create account
+                </a>
+            }
+        </div>
+
+    </div>
+</section>
+
+<section class="feature-section">
+
+    <h2 class="section-heading">
+        Mobility, redefined.
+    </h2>
+
+    <div class="feature-grid">
+
+        <article class="feature-card">
+            <h3>01 / Premium fleet</h3>
+            <p>
+                Explore economic, SUV and premium
+                vehicles for every type of journey.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>02 / Secure booking</h3>
+            <p>
+                Personal accounts and controlled
+                reservation workflows.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <h3>03 / Clear pricing</h3>
+            <p>
+                Category-based pricing with
+                transparent rental cost calculations.
+            </p>
+        </article>
+
+    </div>
+</section>
