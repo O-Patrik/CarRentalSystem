@@ -1,4 +1,5 @@
-﻿using CarRental.Persistence;
+﻿using CarRental.Reports;
+using CarRental.Persistence;
 using CarRental.Persistence.Sqlite;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -77,6 +78,7 @@ builder.Services.AddFleetPersistence();
 builder.Services.AddRentalsModule();
 
 builder.Services.AddBookingsModule();
+builder.Services.AddReportsModule();
 
 var storageProvider =
     builder.Configuration["Storage:Provider"]?

@@ -1,4 +1,5 @@
-﻿using CarRental.Rentals.Controllers;
+﻿using CarRental.Reports.Controllers;
+using CarRental.Rentals.Controllers;
 using CarRental.Bookings.Controllers;
 using CarRental.Shared.Contracts;
 using CarRental.Shared.Enums;
@@ -22,12 +23,16 @@ private readonly CarSearchController _search;
 private readonly ProfileController _profile;
     private readonly RentalHistoryController _history;
     private readonly BookingController _booking;
+    private readonly RentalManagementController _rentalManagement;
+    private readonly ReportController _reports;
 private readonly ILogger<MainMenuController> _logger;
 public MainMenuController(ConsoleMenu menu, IConsoleService console,
 StartupController startup, LoginController login,
 RegisterController register, IAuthenticationService authentication,
 ICurrentUser currentUser, FleetController fleet,
 CarSearchController search, ProfileController profile, RentalHistoryController history, BookingController booking,
+    RentalManagementController rentalManagement,
+    ReportController reports,
 ILogger<MainMenuController> logger)
 {
 _menu = menu;
@@ -42,6 +47,8 @@ _search = search;
 _profile = profile;
         _history = history;
         _booking = booking;
+        _rentalManagement = rentalManagement;
+        _reports = reports;
 _logger = logger;
 }
 public void Run()
@@ -110,6 +117,21 @@ var items = new List<MenuItem>
             items.Add(new MenuItem("6", "My rental history",
                 () => WithRole(UserRole.Client, _history.Run)));
 
+        if (role == UserRole.Administrator)
+        {
+            items.Add(new MenuItem(
+                "5",
+                "Manage rentals",
+                () => WithRole(
+                    UserRole.Administrator, _rentalManagement.Run)));
+
+            items.Add(new MenuItem(
+                "6",
+                "Reports and analytics",
+                () => WithRole(
+                    UserRole.Administrator, _reports.Run)));
+        }
+
         _menu.Run(title, items);
 }
 private void WithRole(UserRole role, Action action)
@@ -154,5 +176,3 @@ _console.WriteLine("Operation failed: " + ex.Message);
 }
 }
 }
-
-
