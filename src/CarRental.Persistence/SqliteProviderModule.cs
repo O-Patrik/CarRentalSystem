@@ -1,4 +1,5 @@
-﻿using CarRental.Fleet.Interfaces;
+﻿using CarRental.Users.Interfaces;
+using CarRental.Fleet.Interfaces;
 using CarRental.Rentals.Interfaces;
 using CarRental.Persistence.Sqlite.Repositories;
 using CarRental.Persistence.Sqlite.Transactions;
@@ -30,6 +31,10 @@ public static class SqliteProviderModule
             IRentalVehicleWriter,
             SqliteRentalVehicleWriter>();
 
+        services.RemoveAll<IUserRepository>();
+        services.AddSingleton<SqliteUserRepository>();
+        services.AddSingleton<IUserRepository>(provider =>
+            provider.GetRequiredService<SqliteUserRepository>());
         return services;
     }
 }

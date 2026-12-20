@@ -90,15 +90,6 @@ switch (storageProvider)
     case "SQLITE":
         builder.Services.AddSqliteProvider();
 
-        // Temporary JSON user storage until Stage 8.
-        builder.Services.RemoveAll<
-            CarRental.Users.Interfaces.IUserRepository>();
-
-        builder.Services.AddSingleton<
-            CarRental.Users.Interfaces.IUserRepository>(provider =>
-                provider.GetRequiredService<
-                    CarRental.Users.Repositories.JsonUserRepository>());
-
         break;
 
     default:
@@ -123,7 +114,7 @@ try
             .Initialize();
 
         logger.LogInformation(
-            "SQLite provider initialized. Users remain in JSON.");
+            "SQLite provider initialized.");
     }
     host.Services.GetRequiredService<CarRental.Rentals.Interfaces.IRentalRepository>();
 var userStorage = host.Services.GetRequiredService<
