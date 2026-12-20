@@ -1,0 +1,101 @@
+﻿@model CarRental.Web.ViewModels.Bookings.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Confirm reservation";
+}
+
+<section class="catalog-section">
+
+    <p class="admin-eyebrow">CARRENTAL. - CHECKOUT</p>
+
+    <h1>Your reservation.</h1>
+
+    <p class="admin-form-description">
+        Review your vehicle and rental details.
+    </p>
+
+    <div class="checkout-grid">
+
+        <article class="checkout-vehicle">
+
+            <img src="@Model.ImageUrl"
+                 alt="@Model.Brand @Model.Model" />
+
+            <div class="checkout-vehicle-info">
+
+                <p class="admin-eyebrow">@Model.Category</p>
+
+                <h2>@Model.Brand @Model.Model</h2>
+
+                <p>Model year: @Model.Year</p>
+
+            </div>
+
+        </article>
+
+        <article class="checkout-summary">
+
+            <h2>Booking summary</h2>
+
+            <div class="checkout-row">
+                <span>Pick-up</span>
+                <strong>
+                    @Model.StartDate.ToString("dd MMM yyyy, HH:mm")
+                </strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Return</span>
+                <strong>
+                    @Model.EndDate.ToString("dd MMM yyyy, HH:mm")
+                </strong>
+            </div>
+
+            <div class="checkout-row">
+                <span>Rental duration</span>
+                <strong>@Model.RentalDays days</strong>
+            </div>
+
+            <div class="checkout-total">
+
+                <span>Total rental price</span>
+
+                <h2>@Model.TotalPrice.ToString("N2") RON</h2>
+
+            </div>
+
+            <p class="admin-form-description">
+                Free cancellation at least 48 hours before pick-up.
+            </p>
+
+            <form asp-action="Confirm" method="post">
+
+                <input type="hidden"
+                       name="carId"
+                       value="@Model.CarId" />
+
+                <input type="hidden"
+                       name="startDate"
+                       value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")" />
+
+                <input type="hidden"
+                       name="endDate"
+                       value="@Model.EndDate.ToString("yyyy-MM-ddTHH:mm")" />
+
+                <button type="submit"
+                        class="premium-button checkout-button">
+                    Confirm reservation
+                </button>
+
+            </form>
+
+            <a asp-action="Index"
+               class="admin-action checkout-button">
+                Back to search
+            </a>
+
+        </article>
+
+    </div>
+
+</section>

@@ -1,4 +1,5 @@
-﻿using CarRental.Web.Services;
+﻿using CarRental.Web.Infrastructure.Concurrency;
+using CarRental.Web.Services;
 using CarRental.Web.Infrastructure.Seeding;
 using CarRental.Persistence.Sqlite;
 using CarRental.Web.Infrastructure.DependencyInjection;
@@ -58,6 +59,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseMiddleware<BusinessConcurrencyMiddleware>();
 app.UseAuthentication();
 
 app.UseAuthorization();

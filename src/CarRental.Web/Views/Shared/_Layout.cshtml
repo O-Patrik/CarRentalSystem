@@ -45,8 +45,8 @@
 
 @if (User.IsInRole("Client"))
 {
-    <a asp-controller="Booking"
-       asp-action="Index">Reservations</a>
+    <a asp-controller="Booking" asp-action="Index">Book a car</a>
+<a asp-controller="Booking" asp-action="MyReservations">My reservations</a>
 }
 @if (User.Identity?.IsAuthenticated == true)
                 {

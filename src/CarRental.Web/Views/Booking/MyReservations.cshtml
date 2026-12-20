@@ -1,0 +1,140 @@
+﻿@model IReadOnlyList<CarRental.Bookings.Models.BookingSummary>
+
+@{
+    ViewData["Title"] = "My reservations";
+    var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Bucharest");
+}
+
+<section class="catalog-section">
+
+    <p class="admin-eyebrow">CARRENTAL. - CLIENT AREA</p>
+
+    <h1>My reservations.</h1>
+
+    <p class="admin-form-description">
+        Manage your upcoming journeys.
+    </p>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="admin-alert-success">@success</div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="admin-alert-error">@error</div>
+    }
+
+    <div class="reservation-stats">
+
+        <article>
+            <span>Current reservations</span>
+            <h2>@Model.Count</h2>
+        </article>
+
+        <article>
+            <span>Total reserved value</span>
+            <h2>@Model.Sum(x => x.ReservedPrice).ToString("N2") RON</h2>
+        </article>
+
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="reservation-empty">
+
+            <h2>No upcoming reservations.</h2>
+
+            <p>Your next journey starts here.</p>
+
+            <a asp-action="Index" class="premium-button">
+                Explore available vehicles
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="reservation-list">
+
+            @foreach (var booking in Model)
+            {
+                <article class="reservation-card">
+
+                    <div class="reservation-heading">
+
+                        <div>
+                            <p class="admin-eyebrow">@booking.Category</p>
+                            <h2>@booking.PlateNumber</h2>
+                        </div>
+
+                        <span class="reservation-status">
+                            @booking.Status
+                        </span>
+
+                    </div>
+
+                    <div class="reservation-dates">
+
+                        <div>
+                            <span>Pick-up</span>
+                            <strong>
+                                @TimeZoneInfo.ConvertTime(booking.StartDate, zone).ToString("dd MMM yyyy, HH:mm")
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Return</span>
+                            <strong>
+                                @TimeZoneInfo.ConvertTime(booking.EndDate, zone).ToString("dd MMM yyyy, HH:mm")
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Duration</span>
+                            <strong>@booking.Days days</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="reservation-footer">
+
+                        <div>
+                            <span>Reserved price</span>
+                            <h2>@booking.ReservedPrice.ToString("N2") RON</h2>
+                        </div>
+
+                        <form asp-action="Cancel"
+                              method="post"
+                              onsubmit="return confirm('Cancel this reservation? A cancellation fee may apply.');">
+
+                            <input type="hidden"
+                                   name="rentalId"
+                                   value="@booking.Id" />
+
+                            <button type="submit"
+                                    class="reservation-cancel">
+                                Cancel reservation
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <p class="reservation-note">
+                        Free cancellation at least 48 hours before pick-up.
+                        Otherwise, a cancellation fee applies.
+                    </p>
+
+                </article>
+            }
+
+        </div>
+
+        <a asp-action="Index"
+           class="premium-button reservation-new">
+            Explore available vehicles
+        </a>
+    }
+
+</section>

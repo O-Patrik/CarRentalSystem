@@ -6,6 +6,18 @@
 
 <section class="catalog-section">
 
+    @if (TempData["Success"] is string success)
+    {
+        <div class="admin-alert-success">
+            @success
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="admin-alert-error">@error</div>
+    }
+
     <p class="admin-eyebrow">CARRENTAL. - RESERVATIONS</p>
 
     <h1>Plan your journey.</h1>
@@ -95,6 +107,15 @@
                         <small>Total rental price</small>
 
                         <h3>@car.TotalPrice.ToString("N2") RON</h3>
+
+<a asp-controller="Booking"
+   asp-action="Checkout"
+   asp-route-carId="@car.Id"
+   asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")"
+   asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-ddTHH:mm")"
+   class="premium-button booking-confirm-button">
+    Book now
+</a>
                     </div>
 
                 </article>
