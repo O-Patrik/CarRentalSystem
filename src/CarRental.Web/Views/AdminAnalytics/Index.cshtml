@@ -1,0 +1,393 @@
+﻿@model CarRental.Web.ViewModels.Analytics.AnalyticsDashboardViewModel
+
+@{
+    ViewData["Title"] = "Business analytics";
+
+    var dashboard = Model.Dashboard;
+
+    var maxRevenue = Math.Max(
+        1m,
+        Model.CategoryRevenue
+            .Select(x => x.TotalRevenue)
+            .DefaultIfEmpty(0m)
+            .Max());
+
+    var totalStatuses = Model.RentalStatuses.Sum(x => x.Count);
+
+    var confirmedRevenue =
+        dashboard.TotalRevenue - dashboard.CancellationRevenue;
+}
+
+<div class="admin-shell">
+
+    <aside class="admin-sidebar">
+
+        <p class="admin-eyebrow">MANAGEMENT</p>
+
+        <h3>Administration</h3>
+
+        <a asp-controller="AdminFleet" asp-action="Index">
+            Fleet management
+        </a>
+
+        <a asp-controller="AdminRentals" asp-action="Index">
+            Rental management
+        </a>
+
+        <a asp-controller="AdminAnalytics"
+           asp-action="Index"
+           class="active">
+            Analytics
+        </a>
+
+        <a asp-controller="Home" asp-action="Index">
+            Back to website
+        </a>
+
+    </aside>
+
+    <section class="admin-content">
+
+        <div class="admin-heading">
+
+            <p class="admin-eyebrow">BUSINESS INTELLIGENCE</p>
+
+            <h1>Business overview.</h1>
+
+            <p>Monitor revenue, fleet utilization and rental performance.</p>
+
+        </div>
+
+        <form method="get" class="analytics-filter">
+
+            <div>
+                <label for="startDate">Start date</label>
+
+                <input type="date"
+                       id="startDate"
+                       name="startDate"
+                       value="@Model.StartDate.ToString("yyyy-MM-dd")"
+                       required />
+            </div>
+
+            <div>
+                <label for="endDate">End date</label>
+
+                <input type="date"
+                       id="endDate"
+                       name="endDate"
+                       value="@Model.EndDate.ToString("yyyy-MM-dd")"
+                       required />
+            </div>
+
+            <button type="submit" class="premium-button">
+                Apply period
+            </button>
+
+            <a asp-action="Index" class="admin-action">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="analytics-export">
+
+    <div>
+        <p class="admin-eyebrow">REPORTING CENTER</p>
+        <h2>Export reports</h2>
+        <p>Download data for the selected reporting period.</p>
+    </div>
+
+    <div class="analytics-export-actions">
+
+        <a asp-action="Export"
+           asp-route-report="category-revenue"
+           asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+           asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+           class="premium-outline">
+            Category revenue - CSV
+        </a>
+
+        <a asp-action="Export"
+           asp-route-report="fleet-utilization"
+           asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+           asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+           class="premium-outline">
+            Fleet utilization - CSV
+        </a>
+
+        <a asp-action="Export"
+           asp-route-report="vehicle-revenue"
+           asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+           asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+           class="premium-outline">
+            Vehicle revenue - CSV
+        </a>
+
+    </div>
+
+</div>
+
+<div class="analytics-kpis">
+
+            <article>
+                <span>Confirmed rental revenue</span>
+                <h2>@confirmedRevenue.ToString("N2") RON</h2>
+                <small>Closed rentals in selected period</small>
+            </article>
+
+            <article>
+                <span>Fleet utilization</span>
+                <h2>@dashboard.AverageUtilizationPercentage.ToString("N1")%</h2>
+                <small>Average vehicle utilization</small>
+            </article>
+
+            <article>
+                <span>Completed rentals</span>
+                <h2>@dashboard.CompletedRentals</h2>
+                <small>Selected reporting period</small>
+            </article>
+
+            <article>
+                <span>Available vehicles</span>
+                <h2>@dashboard.AvailableVehicles / @dashboard.TotalVehicles</h2>
+                <small>Current fleet availability</small>
+            </article>
+
+        </div>
+
+        <div class="analytics-grid">
+
+            <article class="analytics-panel">
+
+                <p class="admin-eyebrow">FINANCIAL PERFORMANCE</p>
+
+                <h2>Revenue by category</h2>
+
+                <p>Rental revenue and cancellation charges.</p>
+
+                @foreach (var category in Model.CategoryRevenue
+                    .OrderByDescending(x => x.TotalRevenue))
+                {
+                    var width = (category.TotalRevenue / maxRevenue * 100)
+                        .ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+
+                    <div class="analytics-bar-item">
+
+                        <div class="analytics-bar-label">
+                            <strong>@category.Category</strong>
+                            <span>@category.TotalRevenue.ToString("N2") RON</span>
+                        </div>
+
+                        <div class="analytics-bar-track">
+                            <div class="analytics-bar-fill"
+                                 style="width: @(width)%">
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+                @if (Model.CategoryRevenue.Count == 0)
+                {
+                    <p>No revenue recorded for this period.</p>
+                }
+
+            </article>
+
+            <article class="analytics-panel">
+
+                <p class="admin-eyebrow">OPERATIONS</p>
+
+                <h2>Rental distribution</h2>
+
+                <div class="analytics-big-number">
+                    @totalStatuses
+                </div>
+
+                <p>Rental records in selected period</p>
+
+                @foreach (var item in Model.RentalStatuses)
+                {
+                    var percentage = totalStatuses == 0
+                        ? 0m
+                        : (decimal)item.Count / totalStatuses * 100;
+
+                    var width = percentage.ToString(
+                        "F2",
+                        System.Globalization.CultureInfo.InvariantCulture);
+
+                    <div class="analytics-bar-item">
+
+                        <div class="analytics-bar-label">
+                            <strong>@item.Status</strong>
+                            <span>@item.Count (@percentage.ToString("N1")%)</span>
+                        </div>
+
+                        <div class="analytics-bar-track">
+                            <div class="analytics-bar-fill rental-chart-@item.Status.ToString().ToLowerInvariant()"
+                                 style="width: @(width)%">
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+            </article>
+
+            <article class="analytics-panel">
+
+                <p class="admin-eyebrow">REVENUE BREAKDOWN</p>
+
+                <h2>Additional charges</h2>
+
+                <div class="checkout-row">
+                    <span>Extra mileage</span>
+                    <strong>@dashboard.ExtraMileageRevenue.ToString("N2") RON</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Late returns</span>
+                    <strong>@dashboard.LateReturnRevenue.ToString("N2") RON</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Damage charges</span>
+                    <strong>@dashboard.DamageCharges.ToString("N2") RON</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Cancellation fees assessed</span>
+                    <strong>@dashboard.CancellationRevenue.ToString("N2") RON</strong>
+                </div>
+
+                <p class="analytics-note">
+                    Cancellation fees are assessed charges,
+                    not necessarily collected payments.
+                </p>
+
+            </article>
+
+            <article class="analytics-panel">
+
+                <p class="admin-eyebrow">FLEET STATUS</p>
+
+                <h2>Current availability</h2>
+
+                <div class="checkout-row">
+                    <span>Total vehicles</span>
+                    <strong>@dashboard.TotalVehicles</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Available</span>
+                    <strong>@dashboard.AvailableVehicles</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>Rented</span>
+                    <strong>@dashboard.RentedVehicles</strong>
+                </div>
+
+                <div class="checkout-row">
+                    <span>In service</span>
+                    <strong>@dashboard.VehiclesInService</strong>
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="analytics-panel analytics-wide">
+
+            <p class="admin-eyebrow">ASSET PERFORMANCE</p>
+
+            <h2>Fleet utilization ranking</h2>
+
+            @foreach (var vehicle in Model.VehicleUsage
+                .OrderByDescending(x => x.UtilizationPercentage))
+            {
+                var width = Math.Clamp(
+                    vehicle.UtilizationPercentage, 0m, 100m)
+                    .ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+
+                <div class="analytics-bar-item">
+
+                    <div class="analytics-bar-label">
+
+                        <div>
+                            <strong>@vehicle.Brand @vehicle.Model</strong>
+                            <small>@vehicle.PlateNumber - @vehicle.Category</small>
+                        </div>
+
+                        <span>@vehicle.UtilizationPercentage.ToString("N1")%</span>
+
+                    </div>
+
+                    <div class="analytics-bar-track">
+                        <div class="analytics-bar-fill"
+                             style="width: @(width)%">
+                        </div>
+                    </div>
+
+                    <small>
+                        @vehicle.RentedDays.ToString("N2") rented days
+                        / @vehicle.PeriodDays.ToString("N2") period days
+                    </small>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="analytics-panel analytics-wide">
+
+            <p class="admin-eyebrow">VEHICLE PROFITABILITY</p>
+
+            <h2>Revenue ranking</h2>
+
+            <div class="analytics-table-scroll">
+
+                <table class="client-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Vehicle</th>
+                            <th>Category</th>
+                            <th>Completed rentals</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            var rank = 0;
+                        }
+
+                        @foreach (var vehicle in Model.VehicleRevenue
+                            .OrderByDescending(x => x.TotalRevenue))
+                        {
+                            rank++;
+
+                            <tr>
+                                <td>@rank</td>
+                                <td>@vehicle.PlateNumber</td>
+                                <td>@vehicle.Category</td>
+                                <td>@vehicle.CompletedRentals</td>
+                                <td>@vehicle.TotalRevenue.ToString("N2") RON</td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
