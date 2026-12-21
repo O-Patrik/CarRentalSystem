@@ -63,4 +63,41 @@ public sealed class CatalogController : Controller
             category,
             search));
     }
+
+    [HttpGet]
+    public IActionResult Details(Guid id)
+    {
+        if (id == Guid.Empty)
+            return NotFound();
+
+        var car = _cars.FindById(id);
+
+        if (car is null ||
+            car.Status != CarStatus.Available)
+        {
+            return NotFound();
+        }
+
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(
+            "Europe/Bucharest");
+
+        var today = TimeZoneInfo.ConvertTime(
+            DateTimeOffset.UtcNow, zone).Date;
+
+        var start = today.AddDays(1).AddHours(10);
+
+        var form = new VehicleDetailsViewModel(
+            car.Id,
+            car.Brand,
+            car.Model,
+            car.Year,
+            car.Category.Name,
+            car.Mileage.Kilometers,
+            car.CalculatePrice(1),
+            _images.Resolve(car.Brand, car.Model),
+            start,
+            start.AddDays(3));
+
+        return View(form);
+    }
 }

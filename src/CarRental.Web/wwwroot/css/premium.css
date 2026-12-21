@@ -1402,3 +1402,266 @@ body {
         text-align: center;
     }
 }
+
+/* Vehicle details and direct booking */
+
+.vehicle-detail-section {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 48px 6% 80px;
+    color: #f8fafc;
+}
+
+.vehicle-back-link {
+    display: inline-block;
+    color: #d5b681;
+    text-decoration: none;
+    margin-bottom: 30px;
+}
+
+.vehicle-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    gap: 36px;
+    align-items: start;
+}
+
+.vehicle-detail-main {
+    min-width: 0;
+}
+
+.vehicle-detail-image {
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid #29364b;
+    background: #151e2e;
+}
+
+.vehicle-detail-image img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+}
+
+.vehicle-detail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 26px 0 14px;
+}
+
+.vehicle-detail-category {
+    color: #d5b681;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.vehicle-available {
+    color: #86efac;
+    background: rgba(34, 197, 94, .08);
+    border: 1px solid rgba(34, 197, 94, .2);
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: .75rem;
+}
+
+.vehicle-detail-main h1 {
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+}
+
+.vehicle-detail-description {
+    color: #94a3b8;
+    line-height: 1.8;
+}
+
+.vehicle-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 28px 0;
+}
+
+.vehicle-spec-grid article {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    background: #151e2e;
+    border: 1px solid #29364b;
+    border-radius: 12px;
+}
+
+.vehicle-spec-grid span {
+    color: #94a3b8;
+    font-size: .8rem;
+}
+
+.vehicle-spec-grid strong {
+    color: #f8fafc;
+    font-size: 1.1rem;
+}
+
+.vehicle-benefits {
+    padding: 26px;
+    background: #101827;
+    border: 1px solid #29364b;
+    border-radius: 14px;
+}
+
+.vehicle-benefits h2,
+.vehicle-booking-panel h2 {
+    font-size: 1.2rem;
+    margin-bottom: 22px;
+}
+
+.vehicle-benefits p {
+    color: #cbd5e1;
+    padding-left: 22px;
+    position: relative;
+}
+
+.vehicle-benefits p::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .55em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d5b681;
+}
+
+.vehicle-booking-panel {
+    position: sticky;
+    top: 24px;
+    background: #151e2e;
+    border: 1px solid #29364b;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+}
+
+.vehicle-detail-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin: 20px 0 12px;
+}
+
+.vehicle-detail-price strong {
+    font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+    color: #d5b681;
+}
+
+.vehicle-detail-price span {
+    color: #94a3b8;
+}
+
+.direct-booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.direct-booking-form label {
+    color: #cbd5e1;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.direct-booking-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    background: #0b1220;
+    color: #f8fafc;
+    color-scheme: dark;
+    border: 1px solid #29364b;
+    border-radius: 9px;
+}
+
+.direct-booking-form input:focus {
+    outline: 2px solid #d5b681;
+    outline-offset: 2px;
+}
+
+.direct-booking-form small {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.direct-booking-button {
+    width: 100%;
+    margin: 10px 0;
+    cursor: pointer;
+    text-align: center;
+}
+
+.vehicle-booking-note {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #29364b;
+    color: #94a3b8;
+    font-size: .8rem;
+    line-height: 1.7;
+}
+
+.vehicle-image-link {
+    display: block;
+    overflow: hidden;
+}
+
+.vehicle-image-link img {
+    transition: transform .35s ease;
+}
+
+.vehicle-image-link:hover img {
+    transform: scale(1.045);
+}
+
+.vehicle-details-button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+    .vehicle-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vehicle-booking-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .vehicle-detail-section {
+        padding: 28px 4% 50px;
+    }
+
+    .vehicle-booking-panel {
+        padding: 20px;
+    }
+
+    .vehicle-spec-grid article {
+        padding: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vehicle-image-link img {
+        transition: none;
+    }
+}

@@ -67,9 +67,14 @@
             <article class="vehicle-card">
 
                 <div class="vehicle-image">
-                    <img src="@car.ImageUrl"
+                    <a asp-controller="Catalog"
+   asp-action="Details"
+   asp-route-id="@car.Id"
+   class="vehicle-image-link">
+    <img src="@car.ImageUrl"
                          alt="@car.Brand @car.Model"
                          loading="lazy" />
+</a>
                 </div>
 
                 <div class="vehicle-body">
@@ -89,20 +94,12 @@
                         <span>/ base day</span>
                     </div>
 
-                    @if (User.Identity?.IsAuthenticated != true)
-                    {
-                        <a class="premium-button"
-                           asp-controller="Account"
-                           asp-action="Login">
-                            Sign in to book
-                        </a>
-                    }
-                    else
-                    {
-                        <span class="vehicle-note">
-                            Online booking coming next.
-                        </span>
-                    }
+                    <a asp-controller="Catalog"
+   asp-action="Details"
+   asp-route-id="@car.Id"
+   class="premium-button vehicle-details-button">
+    View details &amp; book
+</a>
 
                 </div>
             </article>

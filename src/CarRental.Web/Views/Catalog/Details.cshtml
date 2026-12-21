@@ -1,0 +1,165 @@
+﻿@model CarRental.Web.ViewModels.Fleet.VehicleDetailsViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model}";
+}
+
+<section class="vehicle-detail-section">
+
+    <a asp-controller="Catalog"
+       asp-action="Index"
+       class="vehicle-back-link">
+        &larr; Back to our fleet
+    </a>
+
+    <div class="vehicle-detail-grid">
+
+        <div class="vehicle-detail-main">
+
+            <div class="vehicle-detail-image">
+                <img src="@Model.ImageUrl"
+                     alt="@Model.Brand @Model.Model" />
+            </div>
+
+            <div class="vehicle-detail-heading">
+                <span class="vehicle-detail-category">
+                    @Model.Category COLLECTION
+                </span>
+
+                <span class="vehicle-available">
+                    Available for booking
+                </span>
+            </div>
+
+            <h1>@Model.Brand @Model.Model</h1>
+
+            <p class="vehicle-detail-description">
+                Discover your next driving experience.
+                Choose your rental period and reserve
+                this vehicle online.
+            </p>
+
+            <div class="vehicle-spec-grid">
+
+                <article>
+                    <span>Model year</span>
+                    <strong>@Model.Year</strong>
+                </article>
+
+                <article>
+                    <span>Mileage</span>
+                    <strong>
+                        @Model.Kilometers.ToString("N0") km
+                    </strong>
+                </article>
+
+                <article>
+                    <span>Category</span>
+                    <strong>@Model.Category</strong>
+                </article>
+
+                <article>
+                    <span>Included distance</span>
+                    <strong>300 km / day</strong>
+                </article>
+
+            </div>
+
+            <div class="vehicle-benefits">
+                <h2>Rental benefits</h2>
+
+                <p>Secure online reservation</p>
+                <p>Transparent rental pricing</p>
+                <p>Free cancellation at least 48 hours before pick-up</p>
+
+                @if (Model.Category == "Premium")
+                {
+                    <p>Premium insurance included in displayed rate</p>
+                }
+            </div>
+
+        </div>
+
+        <aside class="vehicle-booking-panel">
+
+            <span class="vehicle-detail-category">
+                YOUR NEXT JOURNEY
+            </span>
+
+            <div class="vehicle-detail-price">
+                <strong>@Model.DailyRate.ToString("N2") RON</strong>
+                <span>/ day</span>
+            </div>
+
+            <p class="vehicle-detail-description">
+                Final price depends on the selected
+                rental period and applicable discounts.
+            </p>
+
+            <h2>Reserve this vehicle</h2>
+
+            @if (User.IsInRole("Administrator"))
+            {
+                <p>
+                    Reservations are available
+                    through client accounts.
+                </p>
+            }
+            else
+            {
+                <form asp-controller="Booking"
+                      asp-action="Checkout"
+                      method="get"
+                      class="direct-booking-form">
+
+                    <input type="hidden"
+                           name="carId"
+                           value="@Model.Id" />
+
+                    <label for="startDate">Pick-up date</label>
+
+                    <input type="datetime-local"
+                           id="startDate"
+                           name="startDate"
+                           value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")"
+                           required />
+
+                    <label for="endDate">Return date</label>
+
+                    <input type="datetime-local"
+                           id="endDate"
+                           name="endDate"
+                           value="@Model.EndDate.ToString("yyyy-MM-ddTHH:mm")"
+                           required />
+
+                    <small>
+                        All dates use Romanian local time.
+                        Rental duration: 1 to 30 days.
+                    </small>
+
+                    <button type="submit"
+                            class="premium-button direct-booking-button">
+                        Check availability &amp; book
+                    </button>
+
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <small>
+                            You will be asked to sign in
+                            before continuing to checkout.
+                        </small>
+                    }
+
+                </form>
+            }
+
+            <div class="vehicle-booking-note">
+                Availability and final pricing are
+                verified securely by our reservation system.
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
