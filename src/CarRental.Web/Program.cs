@@ -1,4 +1,5 @@
-﻿using CarRental.Web.Infrastructure.Concurrency;
+﻿using CarRental.Web.Infrastructure.Security;
+using CarRental.Web.Infrastructure.Concurrency;
 using CarRental.Web.Services;
 using CarRental.Web.Infrastructure.Seeding;
 using CarRental.Persistence.Sqlite;
@@ -28,6 +29,8 @@ builder.Services.AddScoped<DemoFleetSeeder>();
 
 builder.Services.AddSingleton<VehicleImageResolver>();
 
+builder.Services.AddWebRateLimiting();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -53,11 +56,13 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseMiddleware<BusinessConcurrencyMiddleware>();
 app.UseAuthentication();
@@ -69,3 +74,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+public partial class Program { }

@@ -11,6 +11,7 @@ public static class WebSecurityExtensions
         this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
+        services.AddScoped<SessionValidationEvents>();
 
         services.AddScoped<ICurrentUser, WebCurrentUser>();
 
@@ -18,6 +19,7 @@ public static class WebSecurityExtensions
             CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
+                options.EventsType = typeof(SessionValidationEvents);
                 options.Cookie.Name = "CarRental.Auth";
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy =

@@ -1,4 +1,6 @@
-﻿using System.Security.Claims;
+﻿using CarRental.Web.Infrastructure.Security;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 using CarRental.Shared.Enums;
 using CarRental.Users.Interfaces;
 using CarRental.Users.Services;
@@ -42,6 +44,7 @@ public sealed class AccountController : Controller
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("LoginProtection")]
     public async Task<IActionResult> Login(
         LoginViewModel model)
     {
@@ -72,8 +75,10 @@ public sealed class AccountController : Controller
             new(ClaimTypes.Name,
                 user.Username),
 
-            new(ClaimTypes.Role,
-                user.Role.ToString())
+            new Claim(ClaimTypes.Role, user.Role.ToString()),
+            new Claim(
+                SessionFingerprint.ClaimType,
+                SessionFingerprint.Create(user.PasswordHash))
         };
 
         var identity = new ClaimsIdentity(

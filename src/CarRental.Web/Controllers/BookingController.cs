@@ -212,6 +212,10 @@ public sealed class BookingController : Controller
                     : $"Reservation cancelled. Cancellation fee: {result.CancellationFee:N2} RON.";
 
         }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
         catch (Exception ex) when (
             ex is ArgumentException or
             InvalidOperationException or
