@@ -1,0 +1,267 @@
+﻿@model CarRental.Web.ViewModels.AdminOverview.AdminOverviewViewModel
+
+@{
+    ViewData["Title"] = "Business overview";
+
+    var dashboard = Model.Dashboard;
+
+    var revenue =
+        dashboard.TotalRevenue -
+        dashboard.CancellationRevenue;
+
+    var total = Math.Max(1, dashboard.TotalVehicles);
+
+    var available = dashboard.AvailableVehicles * 100.0 / total;
+    var rented = dashboard.RentedVehicles * 100.0 / total;
+    var service = dashboard.VehiclesInService * 100.0 / total;
+
+    var zone = TimeZoneInfo.FindSystemTimeZoneById(
+        "Europe/Bucharest");
+}
+
+<div class="admin-shell motion-dashboard">
+
+    <partial name="_AdminSidebar" />
+
+    <main class="admin-content">
+
+        <div class="admin-heading">
+            <span>ADMINISTRATION</span>
+            <h1>Business overview</h1>
+            <p>Monitor your fleet, revenue and rental operations.</p>
+            <small class="overview-updated">
+                Updated @Model.GeneratedAt.ToString("dd MMM yyyy, HH:mm")
+            </small>
+        </div>
+
+        <div class="admin-stats overview-kpis">
+
+            <article>
+                <span>Monthly confirmed revenue</span>
+                <h2>@revenue.ToString("N2") RON</h2>
+            </article>
+
+            <article>
+                <span>Monthly fleet utilization</span>
+                <h2>
+                    @dashboard.AverageUtilizationPercentage.ToString("N1")%
+                </h2>
+            </article>
+
+            <article>
+                <span>Active reservations</span>
+                <h2>@Model.ActiveReservations</h2>
+            </article>
+
+            <article>
+                <span>Pending payments</span>
+                <h2>@Model.PendingPayments</h2>
+            </article>
+
+        </div>
+
+        <section class="overview-panel">
+
+            <div class="overview-panel-heading">
+                <h2>Fleet status</h2>
+
+                <a asp-controller="AdminFleet"
+                   asp-action="Index"
+                   class="overview-link">
+                    Manage fleet
+                </a>
+            </div>
+
+            <div class="overview-fleet-bar">
+
+                <div class="overview-available"
+                     style="width:@(available.ToString(
+                        System.Globalization.CultureInfo.InvariantCulture))%">
+                </div>
+
+                <div class="overview-rented"
+                     style="width:@(rented.ToString(
+                        System.Globalization.CultureInfo.InvariantCulture))%">
+                </div>
+
+                <div class="overview-service"
+                     style="width:@(service.ToString(
+                        System.Globalization.CultureInfo.InvariantCulture))%">
+                </div>
+
+            </div>
+
+            <div class="overview-fleet-legend">
+
+                <span>
+                    <i class="overview-available"></i>
+                    Available: @dashboard.AvailableVehicles
+                </span>
+
+                <span>
+                    <i class="overview-rented"></i>
+                    Rented: @dashboard.RentedVehicles
+                </span>
+
+                <span>
+                    <i class="overview-service"></i>
+                    In service: @dashboard.VehiclesInService
+                </span>
+
+            </div>
+
+        </section>
+
+        <div class="overview-operation-grid">
+
+            <section class="overview-panel">
+
+                <h2>Upcoming and overdue pickups</h2>
+                <p class="overview-muted">Next 7 days and overdue</p>
+
+                @if (Model.UpcomingPickups.Count == 0)
+                {
+                    <p class="overview-empty">
+                        No scheduled pickups.
+                    </p>
+                }
+
+                @foreach (var rental in Model.UpcomingPickups)
+                {
+                    <a asp-controller="AdminRentals"
+                       asp-action="Details"
+                       asp-route-id="@rental.Id"
+                       class="overview-operation">
+
+                        <div>
+                            <strong>@rental.PlateNumber</strong>
+                            <small>@rental.Category</small>
+                        </div>
+
+                        <span>
+                            @(TimeZoneInfo.ConvertTime(
+                                rental.StartDate, zone)
+                                .ToString("dd MMM, HH:mm"))
+                        </span>
+
+                    </a>
+                }
+
+            </section>
+
+            <section class="overview-panel">
+
+                <h2>Upcoming and overdue returns</h2>
+                <p class="overview-muted">Next 7 days and overdue</p>
+
+                @if (Model.UpcomingReturns.Count == 0)
+                {
+                    <p class="overview-empty">
+                        No scheduled returns.
+                    </p>
+                }
+
+                @foreach (var rental in Model.UpcomingReturns)
+                {
+                    <a asp-controller="AdminRentals"
+                       asp-action="Details"
+                       asp-route-id="@rental.Id"
+                       class="overview-operation">
+
+                        <div>
+                            <strong>@rental.PlateNumber</strong>
+                            <small>@rental.Category</small>
+                        </div>
+
+                        <span>
+                            @(TimeZoneInfo.ConvertTime(
+                                rental.EndDate, zone)
+                                .ToString("dd MMM, HH:mm"))
+                        </span>
+
+                    </a>
+                }
+
+            </section>
+
+        </div>
+
+        <section class="overview-panel">
+
+            <div class="overview-panel-heading">
+                <h2>Quick actions</h2>
+            </div>
+
+            <div class="overview-actions">
+
+                <a asp-controller="AdminFleet"
+                   asp-action="Create"
+                   class="premium-button">
+                    + Add vehicle
+                </a>
+
+                <a asp-controller="AdminRentals"
+                   asp-action="Index"
+                   class="premium-outline">
+                    Manage rentals
+                </a>
+
+                <a asp-controller="AdminAnalytics"
+                   asp-action="Index"
+                   class="premium-outline">
+                    View analytics
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="overview-panel">
+
+            <div class="overview-panel-heading">
+
+                <h2>Rentals by latest scheduled start</h2>
+
+                <a asp-controller="AdminRentals"
+                   asp-action="Index"
+                   class="overview-link">
+                    View all
+                </a>
+
+            </div>
+
+            @if (Model.RecentRentals.Count == 0)
+            {
+                <p class="overview-empty">
+                    No rentals recorded yet.
+                </p>
+            }
+
+            @foreach (var rental in Model.RecentRentals)
+            {
+                <a asp-controller="AdminRentals"
+                   asp-action="Details"
+                   asp-route-id="@rental.Id"
+                   class="overview-operation">
+
+                    <div>
+                        <strong>@rental.PlateNumber</strong>
+                        <small>@rental.Category</small>
+                    </div>
+
+                    <span>@rental.Status</span>
+
+                    <strong>
+                        @((rental.FinalCost ??
+                           rental.ReservedPrice).ToString("N2")) RON
+                    </strong>
+
+                </a>
+            }
+
+        </section>
+
+    </main>
+
+</div>
+<script src="/js/dashboard-motion.js" defer></script>

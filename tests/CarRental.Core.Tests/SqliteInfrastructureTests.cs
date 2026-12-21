@@ -220,7 +220,7 @@ public sealed class SqliteInfrastructureTests
             "PRAGMA user_version;";
 
         Assert.Equal(
-            2L,
+            3L,
             Convert.ToInt64(command.ExecuteScalar()));
     }
 

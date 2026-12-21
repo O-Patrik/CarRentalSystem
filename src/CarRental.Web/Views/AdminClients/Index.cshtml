@@ -1,0 +1,223 @@
+﻿@model CarRental.Web.ViewModels.AdminClients.AdminClientsViewModel
+
+@{
+    ViewData["Title"] = "Client management";
+}
+
+<div class="admin-shell">
+
+    <partial name="_AdminSidebar" />
+
+    <main class="admin-content">
+
+        <div class="admin-heading">
+            <span>ADMINISTRATION / CRM</span>
+            <h1>Client management</h1>
+            <p>Manage your customer portfolio and rental activity.</p>
+        </div>
+
+        <div class="admin-stats overview-kpis">
+
+            <article>
+                <span>Total clients</span>
+                <h2>@Model.TotalClients</h2>
+            </article>
+
+            <article>
+                <span>Active clients</span>
+                <h2>@Model.ActiveClients</h2>
+            </article>
+
+            <article>
+                <span>Returning clients</span>
+                <h2>@Model.ReturningClients</h2>
+            </article>
+
+            <article>
+                <span>Customer revenue</span>
+                <h2>@Model.TotalRevenue.ToString("N2") RON</h2>
+            </article>
+
+        </div>
+
+        <section class="overview-panel">
+
+            <form method="get"
+                  asp-action="Index"
+                  class="booking-admin-filters">
+
+                <input name="search"
+                       value="@Model.Search"
+                       placeholder="Search clients..." />
+
+                <select name="filter">
+
+                    <option value="">All clients</option>
+
+                    <option value="active"
+                            selected="@(Model.Filter == "active")">
+                        Active clients
+                    </option>
+
+                    <option value="returning"
+                            selected="@(Model.Filter == "returning")">
+                        Returning clients
+                    </option>
+
+                    <option value="inactive"
+                            selected="@(Model.Filter == "inactive")">
+                        Inactive clients
+                    </option>
+
+                    <option value="new"
+                            selected="@(Model.Filter == "new")">
+                        No rental history
+                    </option>
+
+                </select>
+
+                <select name="sort">
+
+                    <option value="">Username A-Z</option>
+
+                    <option value="revenue"
+                            selected="@(Model.Sort == "revenue")">
+                        Highest revenue
+                    </option>
+
+                    <option value="rentals"
+                            selected="@(Model.Sort == "rentals")">
+                        Most rentals
+                    </option>
+
+                    <option value="recent"
+                            selected="@(Model.Sort == "recent")">
+                        Latest rental
+                    </option>
+
+                </select>
+
+                <button class="premium-button" type="submit">
+                    Apply filters
+                </button>
+
+                <a asp-action="Index" class="premium-outline">
+                    Reset
+                </a>
+
+            </form>
+
+        </section>
+
+        <section class="admin-table-panel">
+
+            <div class="overview-panel-heading">
+                <h2>Customer directory</h2>
+
+                <span class="overview-muted">
+                    @Model.Clients.Count clients
+                </span>
+            </div>
+
+            @if (Model.Clients.Count == 0)
+            {
+                <p class="overview-empty">
+                    No matching clients.
+                </p>
+            }
+            else
+            {
+                <div class="booking-calendar-scroll">
+
+                    <table class="booking-list-table">
+
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Total rentals</th>
+                                <th>Completed</th>
+                                <th>Active</th>
+                                <th>Total spent</th>
+                                <th>Customer status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var client in Model.Clients)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <div class="crm-client-identity">
+
+                                            <div class="crm-avatar">
+                                                @client.Username.Substring(0, 1).ToUpperInvariant()
+                                            </div>
+
+                                            <div>
+                                                <strong>@client.Username</strong>
+                                                <small>Customer account</small>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <td>@client.TotalRentals</td>
+
+                                    <td>@client.CompletedRentals</td>
+
+                                    <td>@client.ActiveRentals</td>
+
+                                    <td class="crm-revenue">
+                                        @client.TotalSpent.ToString("N2") RON
+                                    </td>
+
+                                    <td>
+
+                                        @if (client.IsActive)
+                                        {
+                                            <span class="crm-tag crm-active">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="crm-tag crm-inactive">
+                                                Inactive
+                                            </span>
+                                        }
+
+                                        @if (client.IsReturning)
+                                        {
+                                            <span class="crm-tag crm-returning">
+                                                Returning
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="Details"
+                                           asp-route-id="@client.Id"
+                                           class="overview-link">
+                                            View profile
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </section>
+
+    </main>
+
+</div>

@@ -1,0 +1,204 @@
+﻿@model CarRental.Web.ViewModels.Profile.ClientProfileViewModel
+
+@{
+    ViewData["Title"] = "Personal profile";
+}
+
+<div class="admin-shell">
+
+    <partial name="_ClientSidebar" />
+
+    <main class="admin-content profile-page">
+
+        <div class="admin-heading">
+            <span>MY ACCOUNT / PROFILE</span>
+            <h1>Personal profile</h1>
+            <p>Manage your personal account and security.</p>
+        </div>
+
+        <section class="overview-panel profile-intro">
+
+            <div class="crm-avatar crm-avatar-large">
+                @(Model.Username.Length > 0
+                    ? Model.Username[..1].ToUpperInvariant()
+                    : "?")
+            </div>
+
+            <div class="profile-identity">
+                <h2>@Model.Username</h2>
+                <p>CarRental member</p>
+
+                <span class="crm-tag crm-active">
+                    Authenticated account
+                </span>
+            </div>
+
+        </section>
+
+        <div class="profile-layout">
+
+            <section class="overview-panel">
+
+                <h2>Account information</h2>
+
+                <div class="settings-value-row">
+                    <span>Username</span>
+                    <strong>@Model.Username</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Account type</span>
+                    <strong>@Model.Role</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Account access</span>
+                    <strong>Personal account</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Password protection</span>
+                    <strong>PBKDF2-SHA256</strong>
+                </div>
+
+                <div class="profile-security-note">
+                    Your password is never displayed or stored
+                    as plain text.
+                </div>
+
+            </section>
+
+            <section class="overview-panel">
+
+                <h2>Change password</h2>
+
+                <p class="overview-muted">
+                    Update your password to keep your account secure.
+                </p>
+
+                <form asp-action="ChangePassword"
+                      method="post"
+                      class="profile-form">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"></div>
+
+                    <div class="profile-field">
+
+                        <label asp-for="CurrentPassword"></label>
+
+                        <div class="profile-password-input">
+
+                            <input asp-for="CurrentPassword"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   maxlength="128" />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-target="CurrentPassword"
+                                    aria-label="Show current password"
+                                    aria-pressed="false">
+                                Show
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="CurrentPassword"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="profile-field">
+
+                        <label asp-for="NewPassword"></label>
+
+                        <div class="profile-password-input">
+
+                            <input asp-for="NewPassword"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   maxlength="128" />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-target="NewPassword"
+                                    aria-label="Show new password"
+                                    aria-pressed="false">
+                                Show
+                            </button>
+
+                        </div>
+
+                        <div class="password-strength"
+                             aria-hidden="true">
+
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+
+                        </div>
+
+                        <div id="passwordStrengthLabel"
+                             class="overview-muted"
+                             aria-live="polite">
+                            Minimum 12 characters
+                        </div>
+
+                        <span asp-validation-for="NewPassword"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="profile-field">
+
+                        <label asp-for="ConfirmPassword"></label>
+
+                        <div class="profile-password-input">
+
+                            <input asp-for="ConfirmPassword"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   maxlength="128" />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-target="ConfirmPassword"
+                                    aria-label="Show password confirmation"
+                                    aria-pressed="false">
+                                Show
+                            </button>
+
+                        </div>
+
+                        <span id="passwordMatch"
+                              aria-live="polite"></span>
+
+                        <span asp-validation-for="ConfirmPassword"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="profile-security-note">
+                        After changing your password, you will
+                        need to sign in again.
+                    </div>
+
+                    <button type="submit"
+                            class="premium-button">
+                        Update password
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/profile-security.js" defer></script>

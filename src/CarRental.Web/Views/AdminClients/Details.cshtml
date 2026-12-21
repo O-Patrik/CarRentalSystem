@@ -1,0 +1,211 @@
+﻿@model CarRental.Web.ViewModels.AdminClients.ClientDetailsViewModel
+
+@{
+    ViewData["Title"] = "Client profile";
+
+    var client = Model.Client;
+
+    var zone = TimeZoneInfo.FindSystemTimeZoneById(
+        "Europe/Bucharest");
+
+    var average = client.CompletedRentals == 0
+        ? 0m
+        : client.TotalSpent / client.CompletedRentals;
+}
+
+<div class="admin-shell">
+
+    <partial name="_AdminSidebar" />
+
+    <main class="admin-content">
+
+        <div class="admin-heading">
+
+            <a asp-action="Index" class="overview-link">
+                &larr; Back to clients
+            </a>
+
+            <div class="crm-profile-heading">
+
+                <div class="crm-avatar crm-avatar-large">
+                    @client.Username.Substring(0, 1).ToUpperInvariant()
+                </div>
+
+                <div>
+
+                    <span>CLIENT PROFILE</span>
+
+                    <h1>@client.Username</h1>
+
+                    <p>
+                        @(client.IsReturning
+                            ? "Returning customer"
+                            : "Customer account")
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="admin-stats overview-kpis">
+
+            <article>
+                <span>Lifetime spending</span>
+                <h2>@client.TotalSpent.ToString("N2") RON</h2>
+            </article>
+
+            <article>
+                <span>Completed rentals</span>
+                <h2>@client.CompletedRentals</h2>
+            </article>
+
+            <article>
+                <span>Average rental value</span>
+                <h2>@average.ToString("N2") RON</h2>
+            </article>
+
+            <article>
+                <span>Cancelled rentals</span>
+                <h2>@client.CancelledRentals</h2>
+            </article>
+
+        </div>
+
+        <section class="overview-panel">
+
+            <h2>Customer information</h2>
+
+            <div class="crm-info-grid">
+
+                <div>
+                    <small>Username</small>
+                    <strong>@client.Username</strong>
+                </div>
+
+                <div>
+                    <small>Account identifier</small>
+                    <strong>@client.Id</strong>
+                </div>
+
+                <div>
+                    <small>Active rentals</small>
+                    <strong>@client.ActiveRentals</strong>
+                </div>
+
+                <div>
+                    <small>Last pickup</small>
+
+                    <strong>
+                        @(client.LastRental.HasValue
+                            ? TimeZoneInfo.ConvertTime(
+                                client.LastRental.Value, zone)
+                                .ToString("dd MMM yyyy, HH:mm")
+                            : "No rental activity")
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="admin-table-panel">
+
+            <div class="overview-panel-heading">
+
+                <h2>Complete rental history</h2>
+
+                <span class="overview-muted">
+                    @Model.Rentals.Count records
+                </span>
+
+            </div>
+
+            @if (Model.Rentals.Count == 0)
+            {
+                <p class="overview-empty">
+                    This customer has no rental history.
+                </p>
+            }
+            else
+            {
+                <div class="booking-calendar-scroll">
+
+                    <table class="booking-list-table">
+
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Pick-up</th>
+                                <th>Return</th>
+                                <th>Status</th>
+                                <th>Reserved price</th>
+                                <th>Final cost</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var rental in Model.Rentals)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>@rental.PlateNumber</strong>
+                                        <small>@rental.Category</small>
+                                    </td>
+
+                                    <td>
+                                        @(TimeZoneInfo.ConvertTime(
+                                            rental.StartDate, zone)
+                                            .ToString("dd MMM yyyy, HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @(TimeZoneInfo.ConvertTime(
+                                            rental.EndDate, zone)
+                                            .ToString("dd MMM yyyy, HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        <span class="calendar-event calendar-@rental.Status.ToString().ToLowerInvariant()">
+                                            @rental.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @rental.ReservedPrice.ToString("N2") RON
+                                    </td>
+
+                                    <td>
+                                        @(rental.FinalCost.HasValue
+                                            ? rental.FinalCost.Value.ToString("N2") + " RON"
+                                            : "-")
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="AdminRentals"
+                                           asp-action="Details"
+                                           asp-route-id="@rental.Id"
+                                           class="overview-link">
+                                            View rental
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </section>
+
+    </main>
+
+</div>

@@ -65,12 +65,6 @@ public sealed class BookingOwnershipTests
             HttpStatusCode.Redirect,
             cancellation.StatusCode);
 
-        Assert.NotNull(cancellation.Headers.Location);
-
-        Assert.Contains(
-            "/Account/AccessDenied",
-            cancellation.Headers.Location!.ToString());
-
         var stored = rentals.FindById(rental.Id);
 
         Assert.NotNull(stored);

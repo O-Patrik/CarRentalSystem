@@ -1,0 +1,243 @@
+﻿@model CarRental.Web.ViewModels.AdminSettings.AdminSettingsViewModel
+
+@{
+    ViewData["Title"] = "Business settings";
+
+    var rules = Model.Rules;
+}
+
+<div class="admin-shell">
+
+    <partial name="_AdminSidebar" />
+
+    <main class="admin-content">
+
+        <div class="admin-heading">
+            <span>ADMINISTRATION / CONFIGURATION</span>
+            <h1>Business settings</h1>
+            <p>Rental policies, pricing and system configuration.</p>
+        </div>
+
+        <div class="settings-notice">
+            <strong>Active business configuration</strong>
+            <p>
+                These values reflect the configuration currently
+                used by the rental system.
+                Settings are currently read-only.
+            </p>
+        </div>
+
+        <section class="overview-panel">
+
+            <div class="overview-panel-heading">
+                <h2>Pricing configuration</h2>
+                <span class="overview-muted">Currency: RON</span>
+            </div>
+
+            <div class="settings-pricing-grid">
+
+                @foreach (var category in Model.Categories)
+                {
+                    var standardWeek =
+                        category.EffectiveDailyRate * 7;
+
+                    var savings =
+                        standardWeek - category.SevenDayPrice;
+
+                    <article class="settings-price-card">
+
+                        <span class="settings-category">
+                            @category.Category
+                        </span>
+
+                        <h3>
+                            @category.EffectiveDailyRate.ToString("N2")
+                            <small>RON / day</small>
+                        </h3>
+
+                        <div class="settings-value-row">
+                            <span>Base daily rate</span>
+                            <strong>
+                                @category.BaseDailyRate.ToString("N2") RON
+                            </strong>
+                        </div>
+
+                        <div class="settings-value-row">
+                            <span>7-day rental</span>
+                            <strong>
+                                @category.SevenDayPrice.ToString("N2") RON
+                            </strong>
+                        </div>
+
+                        @if (savings > 0)
+                        {
+                            <div class="settings-saving">
+                                Save @savings.ToString("N2") RON
+                                on a 7-day rental
+                            </div>
+                        }
+
+                        @if (category.EffectiveDailyRate >
+                             category.BaseDailyRate)
+                        {
+                            <div class="settings-saving">
+                                Daily insurance included:
+                                @((category.EffectiveDailyRate -
+                                   category.BaseDailyRate).ToString("N2"))
+                                RON
+                            </div>
+                        }
+
+                    </article>
+                }
+
+            </div>
+
+        </section>
+
+        <div class="settings-section-grid">
+
+            <section class="overview-panel">
+
+                <h2>Rental policies</h2>
+
+                <div class="settings-value-row">
+                    <span>Minimum rental duration</span>
+                    <strong>@rules.MinRentalDays days</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Maximum rental duration</span>
+                    <strong>@rules.MaxRentalDays days</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Free cancellation window</span>
+                    <strong>@rules.FreeCancellationHours hours</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Maximum active rentals</span>
+                    <strong>@rules.MaxActiveReservations</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Past reservations allowed</span>
+                    <strong>
+                        @(rules.AllowPastReservations ? "Yes" : "No")
+                    </strong>
+                </div>
+
+            </section>
+
+            <section class="overview-panel">
+
+                <h2>Mileage and penalties</h2>
+
+                <div class="settings-value-row">
+                    <span>Included daily mileage</span>
+                    <strong>@rules.IncludedKmPerDay km</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Extra mileage price</span>
+                    <strong>
+                        @rules.ExtraKmPrice.ToString("N2") RON/km
+                    </strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Late return multiplier</span>
+                    <strong>
+                        @rules.LatePenaltyMultiplier.ToString("N2")x
+                    </strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Damage charges</span>
+                    <strong>Based on assessment</strong>
+                </div>
+
+                <div class="settings-value-row">
+                    <span>Late cancellation fee</span>
+                    <strong>One base daily rate</strong>
+                </div>
+
+            </section>
+
+        </div>
+
+        <section class="overview-panel">
+
+            <h2>System configuration</h2>
+
+            <div class="crm-info-grid">
+
+                <div>
+                    <small>Storage provider</small>
+                    <strong>@Model.StorageProvider</strong>
+                </div>
+
+                <div>
+                    <small>Runtime version</small>
+                    <strong>.NET @Model.RuntimeVersion</strong>
+                </div>
+
+                <div>
+                    <small>Application architecture</small>
+                    <strong>Modular Monolith / MVC</strong>
+                </div>
+
+                <div>
+                    <small>Environment</small>
+                    <strong>@Model.EnvironmentName</strong>
+                </div>
+
+                <div>
+                    <small>Business timezone</small>
+                    <strong>Europe/Bucharest</strong>
+                </div>
+
+                <div>
+                    <small>Currency</small>
+                    <strong>RON</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="overview-panel">
+
+            <h2>Security and access control</h2>
+
+            <div class="settings-value-row">
+                <span>Administrator authorization</span>
+                <strong class="settings-enabled">Enabled</strong>
+            </div>
+
+            <div class="settings-value-row">
+                <span>Password hashing</span>
+                <strong>PBKDF2-SHA256</strong>
+            </div>
+
+            <div class="settings-value-row">
+                <span>Login rate limiting</span>
+                <strong class="settings-enabled">Enabled</strong>
+            </div>
+
+            <div class="settings-value-row">
+                <span>CSRF protection</span>
+                <strong class="settings-enabled">Enabled</strong>
+            </div>
+
+            <div class="settings-value-row">
+                <span>Session validation</span>
+                <strong class="settings-enabled">Enabled</strong>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>

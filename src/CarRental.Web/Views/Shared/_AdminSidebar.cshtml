@@ -1,0 +1,63 @@
+﻿@{
+    var current = ViewContext.RouteData
+        .Values["controller"]?.ToString();
+}
+
+<aside class="admin-sidebar">
+
+    <h3>Management</h3>
+
+    <a asp-controller="AdminOverview"
+       asp-action="Index"
+       class="@(current == "AdminOverview" ? "active" : "")">
+        Overview
+    </a>
+
+    <a asp-controller="AdminFleet"
+       asp-action="Index"
+       class="@(current == "AdminFleet" ? "active" : "")">
+        Fleet management
+    </a>
+
+    <a asp-controller="AdminBookings"
+       asp-action="Index"
+       class="@(current == "AdminBookings" ? "active" : "")">
+        Bookings
+    </a>
+
+    <a asp-controller="AdminRentals"
+       asp-action="Index"
+       class="@(current == "AdminRentals" ? "active" : "")">
+        Rental management
+    </a>
+
+    <a asp-controller="AdminClients"
+       asp-action="Index"
+       class="@(current == "AdminClients" ? "active" : "")">
+        Clients
+    </a>
+
+    <a asp-controller="AdminAnalytics"
+       asp-action="Index"
+       class="@(current == "AdminAnalytics" ? "active" : "")">
+        Analytics
+    </a>
+
+    <a asp-controller="AdminSettings"
+       asp-action="Index"
+       class="@(current == "AdminSettings" ? "active" : "")">
+        Business settings
+    </a>
+
+    
+    <a asp-controller="ClientSettings"
+       asp-action="Index"
+       class="@(current == "ClientSettings" ? "active" : "")">
+        Preferences
+    </a>
+
+    <a asp-controller="Home" asp-action="Index">
+        Back to website
+    </a>
+
+</aside>

@@ -79,14 +79,14 @@
                         <div>
                             <span>Pick-up</span>
                             <strong>
-                                @TimeZoneInfo.ConvertTime(booking.StartDate, zone).ToString("dd MMM yyyy, HH:mm")
+                                @(TimeZoneInfo.ConvertTime(booking.StartDate, zone).ToString("dd MMM yyyy, HH:mm"))
                             </strong>
                         </div>
 
                         <div>
                             <span>Return</span>
                             <strong>
-                                @TimeZoneInfo.ConvertTime(booking.EndDate, zone).ToString("dd MMM yyyy, HH:mm")
+                                @(TimeZoneInfo.ConvertTime(booking.EndDate, zone).ToString("dd MMM yyyy, HH:mm"))
                             </strong>
                         </div>
 

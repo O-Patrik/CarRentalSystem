@@ -77,6 +77,10 @@ public static class WebBusinessExtensions
         services.AddScoped<FleetUsageReportBuilder>();
         services.AddScoped<IReportService, ReportService>();
 
+        services.AddScoped<
+            IUserPreferencesService,
+            UserPreferencesService>();
+
         return services;
     }
 }

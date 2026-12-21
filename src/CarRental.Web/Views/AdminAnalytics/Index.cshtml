@@ -18,33 +18,9 @@
         dashboard.TotalRevenue - dashboard.CancellationRevenue;
 }
 
-<div class="admin-shell">
+<div class="admin-shell motion-dashboard">
 
-    <aside class="admin-sidebar">
-
-        <p class="admin-eyebrow">MANAGEMENT</p>
-
-        <h3>Administration</h3>
-
-        <a asp-controller="AdminFleet" asp-action="Index">
-            Fleet management
-        </a>
-
-        <a asp-controller="AdminRentals" asp-action="Index">
-            Rental management
-        </a>
-
-        <a asp-controller="AdminAnalytics"
-           asp-action="Index"
-           class="active">
-            Analytics
-        </a>
-
-        <a asp-controller="Home" asp-action="Index">
-            Back to website
-        </a>
-
-    </aside>
+    <partial name="_AdminSidebar" />
 
     <section class="admin-content">
 
@@ -391,3 +367,4 @@
     </section>
 
 </div>
+<script src="/js/dashboard-motion.js" defer></script>

@@ -1,0 +1,200 @@
+﻿@model CarRental.Users.Models.UserPreferences
+
+@{
+    ViewData["Title"] = "Personal preferences";
+}
+
+<div class="admin-shell">
+
+    @if (User.IsInRole("Administrator"))
+{
+    <partial name="_AdminSidebar" />
+}
+else
+{
+    <partial name="_ClientSidebar" />
+}
+
+    <main class="admin-content preferences-page">
+
+        <div class="admin-heading">
+            <span class="admin-eyebrow">PERSONALIZATION</span>
+            <h1>Personal preferences</h1>
+            <p>Customize your CarRental experience.</p>
+        </div>
+
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success">
+                @success
+            </div>
+        }
+
+        <form asp-action="Save" method="post">
+
+            <section class="overview-panel">
+
+                <h2>Appearance</h2>
+
+                <p class="overview-muted">
+                    Personalize the look and feel of your account.
+                </p>
+
+                <div class="preferences-field">
+                    <label for="theme">Color theme</label>
+
+                    <select id="theme" name="theme">
+                        <option value="Dark"
+                            selected="@(Model.Theme == "Dark")">
+                            Midnight Navy
+                        </option>
+
+                        <option value="Light"
+                            selected="@(Model.Theme == "Light")">
+                            Ivory &amp; Gold
+                        </option>
+                    </select>
+                </div>
+
+                <div class="preferences-switch-row">
+
+                    <div>
+                        <strong>Interface animations</strong>
+                        <p>Enable transitions and motion effects.</p>
+                    </div>
+
+                    <label class="preferences-switch">
+                        <input type="checkbox"
+                               name="animations"
+                               value="true"
+                               checked="@Model.Animations"
+                               aria-label="Enable interface animations" />
+
+                        <span></span>
+                    </label>
+
+                    <input type="hidden"
+                           name="animations"
+                           value="false" />
+
+                </div>
+
+            </section>
+
+            <section class="overview-panel">
+
+                <h2>Catalog preferences</h2>
+
+                <p class="overview-muted">
+                    Choose how vehicles are displayed by default.
+                </p>
+
+                <div class="preferences-grid">
+
+                    <div class="preferences-field">
+
+                        <label for="catalogLayout">
+                            Preferred layout
+                        </label>
+
+                        <select id="catalogLayout"
+                                name="catalogLayout">
+
+                            <option value="Grid"
+                                selected="@(Model.CatalogLayout == "Grid")">
+                                Grid view
+                            </option>
+
+                            <option value="List"
+                                selected="@(Model.CatalogLayout == "List")">
+                                List view
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="preferences-field">
+
+                        <label for="defaultCategory">
+                            Default category
+                        </label>
+
+                        <select id="defaultCategory"
+                                name="defaultCategory">
+
+                            @foreach (var category in new[]
+                            {
+                                "All", "Economic", "SUV", "Premium"
+                            })
+                            {
+                                <option value="@category"
+                                    selected="@(Model.DefaultCategory == category)">
+                                    @category
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="preferences-field">
+
+                        <label for="defaultSort">
+                            Default sorting
+                        </label>
+
+                        <select id="defaultSort" name="defaultSort">
+
+                            <option value="PriceAsc"
+                                selected="@(Model.DefaultSort == "PriceAsc")">
+                                Price: low to high
+                            </option>
+
+                            <option value="PriceDesc"
+                                selected="@(Model.DefaultSort == "PriceDesc")">
+                                Price: high to low
+                            </option>
+
+                            <option value="Name"
+                                selected="@(Model.DefaultSort == "Name")">
+                                Model A-Z
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <button type="submit" class="premium-button">
+                Save preferences
+            </button>
+
+        </form>
+
+        <section class="overview-panel preferences-reset">
+
+            <h2>Restore defaults</h2>
+
+            <p class="overview-muted">
+                Reset appearance and catalog preferences.
+                Your account and business data will not be affected.
+            </p>
+
+            <form asp-action="Reset" method="post"
+                  onsubmit="return confirm('Restore default preferences?');">
+
+                <button type="submit" class="premium-outline">
+                    Reset preferences
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>

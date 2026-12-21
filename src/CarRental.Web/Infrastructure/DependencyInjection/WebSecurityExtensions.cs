@@ -46,6 +46,14 @@ public static class WebSecurityExtensions
                     UserRole.Administrator.ToString());
             });
 
+                        options.AddPolicy("PersonalPreferences", policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.RequireRole(
+                    UserRole.Client.ToString(),
+                    UserRole.Administrator.ToString());
+            });
+
             options.AddPolicy("ClientOnly", policy =>
             {
                 policy.RequireAuthenticatedUser();

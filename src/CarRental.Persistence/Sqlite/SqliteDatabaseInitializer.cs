@@ -35,7 +35,7 @@ public sealed class SqliteDatabaseInitializer
         int version = Convert.ToInt32(
             command.ExecuteScalar());
 
-        if (version > 2)
+        if (version > 3)
             throw new InvalidOperationException(
                 "Unsupported database schema version.");
 
@@ -169,7 +169,30 @@ public sealed class SqliteDatabaseInitializer
                     CHECK (Role IN ('Client', 'Administrator'))
             );
 
-            PRAGMA user_version = 2;
+            CREATE TABLE IF NOT EXISTS UserPreferences
+            (
+                UserId TEXT NOT NULL PRIMARY KEY
+                    REFERENCES Users(Id) ON DELETE CASCADE,
+
+                Theme TEXT NOT NULL DEFAULT 'Dark'
+                    CHECK (Theme IN ('Dark', 'Light')),
+
+                Animations INTEGER NOT NULL DEFAULT 1
+                    CHECK (Animations IN (0, 1)),
+
+                CatalogLayout TEXT NOT NULL DEFAULT 'Grid'
+                    CHECK (CatalogLayout IN ('Grid', 'List')),
+
+                DefaultCategory TEXT NOT NULL DEFAULT 'All'
+                    CHECK (DefaultCategory IN
+                    ('All', 'Economic', 'SUV', 'Premium')),
+
+                DefaultSort TEXT NOT NULL DEFAULT 'PriceAsc'
+                    CHECK (DefaultSort IN
+                    ('PriceAsc', 'PriceDesc', 'Name'))
+            );
+
+            PRAGMA user_version = 3;
             """;
 
         command.ExecuteNonQuery();

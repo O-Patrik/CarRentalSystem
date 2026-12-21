@@ -31,6 +31,10 @@ builder.Services.AddSingleton<VehicleImageResolver>();
 
 builder.Services.AddWebRateLimiting();
 
+builder.Services.AddScoped<
+    CarRental.Web.Services.Clients.IAdminClientReader,
+    CarRental.Web.Services.Clients.AdminClientReader>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

@@ -51,14 +51,14 @@
             <div class="checkout-row">
                 <span>Pick-up date</span>
                 <strong>
-                    @TimeZoneInfo.ConvertTime(Model.StartDate, zone).ToString("dd MMM yyyy, HH:mm")
+                    @(TimeZoneInfo.ConvertTime(Model.StartDate, zone).ToString("dd MMM yyyy, HH:mm"))
                 </strong>
             </div>
 
             <div class="checkout-row">
                 <span>Return date</span>
                 <strong>
-                    @TimeZoneInfo.ConvertTime(Model.EndDate, zone).ToString("dd MMM yyyy, HH:mm")
+                    @(TimeZoneInfo.ConvertTime(Model.EndDate, zone).ToString("dd MMM yyyy, HH:mm"))
                 </strong>
             </div>
 

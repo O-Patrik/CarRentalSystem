@@ -1,4 +1,5 @@
-﻿using CarRental.Fleet.Interfaces;
+﻿using CarRental.Users.Interfaces;
+using CarRental.Fleet.Interfaces;
 using CarRental.Fleet.Models;
 using CarRental.Web.Services;
 using CarRental.Web.ViewModels.Fleet;
@@ -11,14 +12,17 @@ namespace CarRental.Web.Controllers;
 public sealed class CatalogController : Controller
 {
     private readonly ICarRepository _cars;
+    private readonly IUserPreferencesService _preferences;
     private readonly VehicleImageResolver _images;
 
     public CatalogController(
         ICarRepository cars,
-        VehicleImageResolver images)
+        VehicleImageResolver images,
+        IUserPreferencesService preferences)
     {
         _cars = cars;
         _images = images;
+        _preferences = preferences;
     }
 
     [HttpGet]
@@ -26,7 +30,15 @@ public sealed class CatalogController : Controller
         string? category,
         string? search)
     {
-        var vehicles = _cars.GetAll()
+        var preferences = _preferences.GetCurrent();
+
+        if (!Request.Query.ContainsKey("category") &&
+            preferences.DefaultCategory != "All")
+        {
+            category = preferences.DefaultCategory;
+        }
+
+        var filtered = _cars.GetAll()
 
             .Where(car =>
                 car.Status == CarStatus.Available)
@@ -43,8 +55,24 @@ public sealed class CatalogController : Controller
                     search.Trim(),
                     StringComparison.OrdinalIgnoreCase))
 
-            .OrderBy(car => car.Category.DailyRate)
-            .ThenBy(car => car.Brand)
+            ;
+
+        var sorted = preferences.DefaultSort switch
+        {
+            "PriceDesc" => filtered
+                .OrderByDescending(car => car.CalculatePrice(1))
+                .ThenBy(car => car.Brand),
+
+            "Name" => filtered
+                .OrderBy(car => car.Brand)
+                .ThenBy(car => car.Model),
+
+            _ => filtered
+                .OrderBy(car => car.CalculatePrice(1))
+                .ThenBy(car => car.Brand)
+        };
+
+        var vehicles = sorted
 
             .Select(car => new CatalogVehicleViewModel(
                 car.Id,

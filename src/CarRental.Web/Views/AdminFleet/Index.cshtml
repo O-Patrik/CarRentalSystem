@@ -15,27 +15,7 @@
 
 <div class="admin-shell">
 
-    <aside class="admin-sidebar">
-        <h3>Management</h3>
-
-        <a asp-controller="AdminFleet"
-           asp-action="Index"
-           class="admin-active">Fleet management</a>
-
-        <span>Overview</span>
-        <span>Bookings</span>
-        <a asp-controller="AdminRentals" asp-action="Index">
-    Rental management
-</a>
-        <span>Clients</span>
-        <a asp-controller="AdminAnalytics" asp-action="Index">
-    Analytics
-</a>
-        <span>Settings</span>
-
-        <a asp-controller="Home"
-           asp-action="Index">Back to website</a>
-    </aside>
+    <partial name="_AdminSidebar" />
 
     <section class="admin-content">
 

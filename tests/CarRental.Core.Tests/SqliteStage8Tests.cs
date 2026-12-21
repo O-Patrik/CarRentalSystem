@@ -83,7 +83,7 @@ public sealed class SqliteStage8Tests : IDisposable
         using var connection = _factory.OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = "PRAGMA user_version;";
-        Assert.Equal(2L, Convert.ToInt64(command.ExecuteScalar()));
+        Assert.Equal(3L, Convert.ToInt64(command.ExecuteScalar()));
     }
     public void Dispose() => Directory.Delete(_dir, true);
 }

@@ -16,9 +16,13 @@
         Rental history
     </a>
 
-    <span>My profile</span>
+    <a asp-controller="ClientProfile" asp-action="Index">My profile</a>
 
-    <span>Settings</span>
+    <a asp-controller="ClientSettings"
+       asp-action="Index"
+       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "ClientSettings" ? "active" : "")">
+        Settings
+    </a>
 
     <a asp-controller="Booking" asp-action="Index">
         Book a car

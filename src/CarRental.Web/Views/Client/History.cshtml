@@ -51,11 +51,11 @@
                                 <td>@rental.PlateNumber</td>
 
                                 <td>
-                                    @TimeZoneInfo.ConvertTime(rental.StartDate, zone).ToString("dd MMM yyyy, HH:mm")
+                                    @(TimeZoneInfo.ConvertTime(rental.StartDate, zone).ToString("dd MMM yyyy, HH:mm"))
                                 </td>
 
                                 <td>
-                                    @TimeZoneInfo.ConvertTime(rental.EndDate, zone).ToString("dd MMM yyyy, HH:mm")
+                                    @(TimeZoneInfo.ConvertTime(rental.EndDate, zone).ToString("dd MMM yyyy, HH:mm"))
                                 </td>
 
                                 <td>

@@ -35,6 +35,10 @@ public static class SqliteProviderModule
         services.AddSingleton<SqliteUserRepository>();
         services.AddSingleton<IUserRepository>(provider =>
             provider.GetRequiredService<SqliteUserRepository>());
+        services.AddSingleton<
+            IUserPreferencesRepository,
+            SqliteUserPreferencesRepository>();
+
         return services;
     }
 }

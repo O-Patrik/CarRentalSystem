@@ -1,4 +1,10 @@
-﻿<!DOCTYPE html>
+﻿@inject CarRental.Users.Interfaces.IUserPreferencesService Preferences
+
+@{
+    var preferences = Preferences.GetCurrent();
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -18,7 +24,9 @@
           href="~/css/premium.css"
           asp-append-version="true" />
 </head>
-<body>
+<body data-theme="@preferences.Theme.ToLowerInvariant()"
+      data-motion="@(preferences.Animations ? "on" : "off")"
+      data-catalog-layout="@preferences.CatalogLayout.ToLowerInvariant()">
 
     <header class="premium-header">
         <nav class="premium-nav">
@@ -39,7 +47,7 @@
 
                 @if (User.IsInRole("Administrator"))
 {
-    <a asp-controller="AdminFleet"
+    <a asp-controller="AdminOverview"
        asp-action="Index">Admin panel</a>
 }
 
@@ -51,7 +59,62 @@
 }
 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <span class="nav-username">
+                    @if (User.IsInRole("Client") || User.IsInRole("Administrator"))
+{
+<form asp-controller="ClientSettings"
+          asp-action="ToggleTheme"
+          method="post"
+          class="theme-switch-form">
+
+        <input type="hidden"
+               name="returnUrl"
+               value="@(Context.Request.PathBase.ToString() + Context.Request.Path.ToString() + Context.Request.QueryString.ToString())" />
+
+        <button type="submit"
+                class="theme-switch"
+                role="switch"
+                aria-checked="@(preferences.Theme == "Dark" ? "true" : "false")"
+                aria-label="Dark theme"
+                title="Switch appearance">
+
+            <span class="theme-switch-thumb"></span>
+
+            <span class="theme-switch-icon theme-sun">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2 M12 20v2
+                             M2 12h2 M20 12h2
+                             M5 5l1.5 1.5
+                             M17.5 17.5L19 19
+                             M5 19l1.5-1.5
+                             M17.5 6.5L19 5"/>
+                </svg>
+            </span>
+
+            <span class="theme-switch-icon theme-moon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M20.9 13.35A9 9 0 0 1
+                             10.65 3.1
+                             9 9 0 1 0 20.9 13.35Z"/>
+                </svg>
+            </span>
+
+        </button>
+    </form>
+}
+
+<span class="nav-username">
                         @User.Identity.Name
                     </span>
 

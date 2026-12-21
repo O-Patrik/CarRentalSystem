@@ -1,0 +1,349 @@
+﻿@model CarRental.Web.ViewModels.AdminBookings.AdminBookingsViewModel
+@using CarRental.Shared.Enums
+
+@{
+    ViewData["Title"] = "Reservation center";
+
+    var zone = TimeZoneInfo.FindSystemTimeZoneById(
+        "Europe/Bucharest");
+
+    var days = Enumerable.Range(0, 7)
+        .Select(i => Model.WeekStart.AddDays(i))
+        .ToArray();
+
+    var names = Model.Vehicles.ToDictionary(
+        c => c.Id, c => c.Name);
+}
+
+<div class="admin-shell">
+
+    <partial name="_AdminSidebar" />
+
+    <main class="admin-content">
+
+        <div class="admin-heading">
+            <span>ADMINISTRATION</span>
+            <h1>Reservation center</h1>
+            <p>Manage and schedule your fleet reservations.</p>
+        </div>
+
+        <div class="admin-stats">
+
+            <article>
+                <span>Upcoming bookings</span>
+                <h2>@Model.UpcomingBookings</h2>
+            </article>
+
+            <article>
+                <span>Pickups today</span>
+                <h2>@Model.PickupsToday</h2>
+            </article>
+
+            <article>
+                <span>Active rentals</span>
+                <h2>@Model.ActiveRentals</h2>
+            </article>
+
+            <article>
+                <span>Cancelled this week (filtered)</span>
+                <h2>@Model.CancelledBookings</h2>
+            </article>
+
+        </div>
+
+        <section class="overview-panel">
+
+            <form method="get"
+                  asp-action="Index"
+                  class="booking-admin-filters">
+
+                <input type="hidden"
+                       name="week"
+                       value="@Model.WeekStart.ToString("yyyy-MM-dd")" />
+
+                <input name="search"
+                       value="@Model.Search"
+                       placeholder="Search vehicle or plate..." />
+
+                <select name="category">
+
+                    <option value="">All categories</option>
+
+                    @foreach (var category in
+                        new[] { "Economic", "SUV", "Premium" })
+                    {
+                        <option value="@category"
+                                selected="@(Model.Category == category)">
+                            @category
+                        </option>
+                    }
+
+                </select>
+
+                <select name="status">
+
+                    <option value="">All statuses</option>
+
+                    @foreach (var status in Enum.GetNames<RentalStatus>())
+                    {
+                        <option value="@status"
+                                selected="@(Model.Status == status)">
+                            @status
+                        </option>
+                    }
+
+                </select>
+
+                <button class="premium-button" type="submit">
+                    Apply filters
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-week="@Model.WeekStart.ToString("yyyy-MM-dd")"
+                   class="premium-outline">
+                    Reset
+                </a>
+
+            </form>
+
+        </section>
+
+        <section class="overview-panel">
+
+            <div class="booking-calendar-heading">
+
+                <div>
+                    <h2>Weekly schedule</h2>
+                    <p class="overview-muted">
+                        @Model.WeekStart.ToString("dd MMM")
+                        -
+                        @Model.WeekStart.AddDays(6).ToString("dd MMM yyyy")
+                    </p>
+                </div>
+
+                <div class="booking-calendar-navigation">
+
+                    <a asp-action="Index"
+                       asp-route-week="@Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")"
+                       asp-route-search="@Model.Search"
+                       asp-route-category="@Model.Category"
+                       asp-route-status="@Model.Status"
+                       class="premium-outline">
+                        Previous
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-category="@Model.Category"
+                       asp-route-status="@Model.Status"
+                       class="premium-outline">
+                        Today
+                    </a>
+
+                    <a asp-action="Index"
+                       asp-route-week="@Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd")"
+                       asp-route-search="@Model.Search"
+                       asp-route-category="@Model.Category"
+                       asp-route-status="@Model.Status"
+                       class="premium-outline">
+                        Next
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="booking-calendar-legend">
+
+                @foreach (var status in Enum.GetNames<RentalStatus>())
+                {
+                    <span class="calendar-event calendar-@status.ToLowerInvariant()">
+                        @status
+                    </span>
+                }
+
+            </div>
+
+            <div class="booking-calendar-scroll">
+
+                <table class="booking-calendar">
+
+                    <thead>
+                        <tr>
+
+                            <th>Vehicle</th>
+
+                            @foreach (var day in days)
+                            {
+                                <th class="@(day == Model.Today ? "calendar-today" : "")">
+                                    <small>@day.ToString("ddd")</small>
+                                    <strong>@day.ToString("dd")</strong>
+                                </th>
+                            }
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var car in Model.Vehicles)
+                        {
+                            <tr>
+
+                                <th class="calendar-vehicle">
+                                    <strong>@car.Name</strong>
+                                    <small>@car.PlateNumber</small>
+                                </th>
+
+                                @foreach (var day in days)
+                                {
+                                    var events = Model.Bookings
+                                        .Where(r =>
+                                            r.CarId == car.Id &&
+                                            TimeZoneInfo.ConvertTime(
+                                                r.StartDate, zone).DateTime
+                                                < day.AddDays(1) &&
+                                            TimeZoneInfo.ConvertTime(
+                                                r.EndDate, zone).DateTime
+                                                > day)
+                                        .ToArray();
+
+                                    <td class="@(day == Model.Today ? "calendar-today" : "")">
+
+                                        @foreach (var rental in events)
+                                        {
+                                            <a asp-controller="AdminRentals"
+                                               asp-action="Details"
+                                               asp-route-id="@rental.Id"
+                                               class="calendar-event calendar-@rental.Status.ToString().ToLowerInvariant()"
+                                               title="@rental.PlateNumber - @rental.Status">
+                                                @rental.Status
+                                            </a>
+                                        }
+
+                                    </td>
+                                }
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            @if (Model.Vehicles.Count == 0)
+            {
+                <p class="overview-empty">
+                    No matching vehicles.
+                </p>
+            }
+
+            <p class="overview-muted">
+                Calendar displays scheduled rental periods.
+                Empty cells do not guarantee vehicle availability.
+            </p>
+
+        </section>
+
+        <section class="admin-table-panel">
+
+            <div class="overview-panel-heading">
+                <h2>Reservations this week</h2>
+                <span class="overview-muted">
+                    @Model.Bookings.Count records
+                </span>
+            </div>
+
+            @if (Model.Bookings.Count == 0)
+            {
+                <p class="overview-empty">
+                    No reservations match the selected week and filters.
+                </p>
+            }
+            else
+            {
+                <div class="booking-calendar-scroll">
+
+                    <table class="booking-list-table">
+
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Pick-up</th>
+                                <th>Return</th>
+                                <th>Status</th>
+                                <th>Reserved price</th>
+                                <th>Final cost</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var rental in Model.Bookings)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            @names.GetValueOrDefault(
+                                                rental.CarId,
+                                                rental.PlateNumber)
+                                        </strong>
+                                        <small>@rental.PlateNumber</small>
+                                    </td>
+
+                                    <td>
+                                        @(TimeZoneInfo.ConvertTime(
+                                            rental.StartDate, zone)
+                                            .ToString("dd MMM, HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        @(TimeZoneInfo.ConvertTime(
+                                            rental.EndDate, zone)
+                                            .ToString("dd MMM, HH:mm"))
+                                    </td>
+
+                                    <td>
+                                        <span class="calendar-event calendar-@rental.Status.ToString().ToLowerInvariant()">
+                                            @rental.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @rental.ReservedPrice.ToString("N2") RON
+                                    </td>
+
+                                    <td>
+                                        @(rental.FinalCost.HasValue
+                                            ? rental.FinalCost.Value.ToString("N2") + " RON"
+                                            : "-")
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="AdminRentals"
+                                           asp-action="Details"
+                                           asp-route-id="@rental.Id"
+                                           class="overview-link">
+                                            View details
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </section>
+
+    </main>
+
+</div>
